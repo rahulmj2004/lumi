@@ -126,6 +126,25 @@ async function ensureOffscreen() {
   }
 }
 
+// Voice typing: open Lumi's small listening window next to the page (works on every site)
+const listenWins = new Map();
+chrome.runtime.onMessage.addListener((msg, sender) => {
+  if (msg?.type !== 'lumi-listen' || !sender.tab) return;
+  (async () => {
+    const old = listenWins.get(sender.tab.id);
+    if (old) chrome.windows.remove(old).catch(() => {});
+    const w = await chrome.windows.get(sender.tab.windowId).catch(() => null);
+    const width = 420, height = 470;
+    const left = w ? Math.max(0, w.left + w.width - width - 24) : undefined;
+    const top = w ? w.top + 90 : undefined;
+    const url = chrome.runtime.getURL(`listen.html?${new URLSearchParams({ tab: sender.tab.id, req: msg.req, lang: msg.lang, label: msg.label || '', hint: msg.hint || '' })}`);
+    const win = await chrome.windows.create({ url, type: 'popup', width, height, left, top, focused: true })
+      .catch(() => chrome.windows.create({ url, type: 'popup', width, height, focused: true })); // position off-screen: let Chrome place it
+    listenWins.set(sender.tab.id, win.id);
+  })();
+});
+chrome.windows.onRemoved.addListener((id) => { for (const [t, w] of listenWins) if (w === id) listenWins.delete(t); });
+
 chrome.runtime.onMessage.addListener((msg, _sender, reply) => {
   if (msg?.type === 'lumi-audio-done') {
     playing.get(msg.id)?.(msg.ok ? { ok: true, data: { stopped: !!msg.stopped } } : { ok: false, error: msg.error });

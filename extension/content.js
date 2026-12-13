@@ -1435,71 +1435,40 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
     n.dispatchEvent(new Event('input', { bubbles: true }));
     n.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  let activeRec = null;
+  // Voice typing happens in Lumi's own small window (listen.html), so it does not depend on the website's
+  // microphone permission. The words come back here and go into the box.
+  const listenReqs = new Map();
   function listenInto(f, button) {
-    if (!SR) return showToast([el('span', { text: 'Voice typing needs Google Chrome or Microsoft Edge.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
-    if (activeRec) { activeRec.stop(); return; } // tap again to stop
     const id = isIdField(f);
     const pageLang = (document.documentElement.lang || '').slice(0, 2);
     const userLang = { ml: 'ml-IN', hi: 'hi-IN', ta: 'ta-IN' }[S.lang];
     // names, IDs, emails and numbers are written in English letters on most forms, so listen in English for them
-    const rec = new SR();
-    rec.lang = !id && userLang && (f.el.tagName === 'TEXTAREA' || pageLang === S.lang || f.type === 'choice' || f.el.tagName === 'SELECT') ? userLang : 'en-IN';
-    rec.interimResults = true;
-    rec.continuous = false;
-    rec.maxAlternatives = 3;
-    activeRec = rec;
-    const before = f.el.value;
-    const label = button.textContent;
-    let heard = '', done = false;
-    button.textContent = '■ Stop';
-    button.classList.add('listening');
-    const tip = id ? 'Say it slowly. For symbols say “underscore”, “dot”, “at” or “dash”. Say “capital A” for a big letter.' : 'Speak now. Lumi stops when you stop talking.';
-    const live = el('span', { text: '🎤 Listening… ' + tip });
-    showToast([live, el('button', { class: 'btn', text: '■ Stop', onclick: () => rec.stop() })]);
-    rec.onresult = (e) => {
-      let interim = '';
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const r = e.results[i];
-        if (r.isFinal) {
-          const alts = [...r].map((a) => tidy(a.transcript)).filter(Boolean);
-          // for choices, take the first alternative that matches an option
-          const opts = f.type === 'choice' ? f.options : f.el.tagName === 'SELECT' ? [...f.el.options].map((o) => tidy(o.text)) : null;
-          const fits = (a) => opts.some((o) => o && (o.toLowerCase().includes(a.toLowerCase()) || a.toLowerCase().includes(o.toLowerCase())));
-          heard = opts ? (alts.find(fits) || alts[0]) : alts[0];
-        } else interim += r[0].transcript;
-      }
-      live.textContent = `🎤 ${tidy(interim || heard) || 'Listening…'}`;
-    };
-    rec.onerror = (e) => {
-      done = true;
-      const msg = {
-        'not-allowed': 'Lumi needs the microphone. Click the 🔒 or 🎤 icon in the address bar, allow the microphone, then try again.',
-        'service-not-allowed': 'Lumi needs the microphone. Click the 🔒 icon in the address bar and allow the microphone.',
-        'audio-capture': 'Lumi could not find a microphone. Check that one is plugged in and turned on.',
-        network: 'Voice typing needs the internet. Check your connection and try again.',
-        'no-speech': 'Lumi did not hear anything. Tap 🎤 Say it and speak a little louder.',
-        aborted: 'Stopped.',
-      }[e.error] || 'Voice typing did not work. Try again.';
-      showToast([el('span', { text: msg }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
-    };
-    rec.onend = () => {
-      activeRec = null;
-      button.textContent = label;
-      button.classList.remove('listening');
-      if (done) return;
-      if (!heard) return showToast([el('span', { text: 'Lumi did not hear anything. Tap 🎤 Say it and try again.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
-      const put = setValue(f, heard);
-      if (!put) return showToast([el('span', { text: `Lumi heard “${heard}”, but it is not one of the choices. Try again, or choose it yourself.` }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
-      f.el.animate?.([{ outline: '4px solid #2fbf71', outlineOffset: '2px' }, { outline: '4px solid transparent', outlineOffset: '2px' }], { duration: 1200 });
-      showToast([
-        el('span', { text: `✓ Lumi wrote: ${put}` }),
-        el('button', { class: 'btn', text: '↩ Undo', onclick: () => { undoValue(f, before); hideToast(); } }),
-        el('button', { class: 'btn main', text: '🎤 Again', onclick: () => { hideToast(); listenInto(f, button); } }),
-        el('button', { class: 'btn', text: '✕', onclick: hideToast }),
-      ]);
-    };
-    try { rec.start(); } catch { activeRec = null; button.textContent = label; }
+    const lang = !id && userLang && (f.el.tagName === 'TEXTAREA' || pageLang === S.lang || f.type === 'choice' || f.el.tagName === 'SELECT') ? userLang : 'en-IN';
+    const req = Math.random().toString(36).slice(2);
+    listenReqs.set(req, { f, button, before: f.el.value });
+    const hint = id ? 'Say it slowly. For symbols say "underscore", "dot", "at" or "dash". Say "capital A" for a big letter.' : 'Speak, then press ✓ Write it.';
+    chrome.runtime.sendMessage({ type: 'lumi-listen', req, lang, label: f.label, hint });
+    showToast([el('span', { text: '🎤 Lumi opened a small window to listen. Speak there.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+  }
+  function heard(msg) {
+    const job = listenReqs.get(msg.req);
+    if (!job) return;
+    listenReqs.delete(msg.req);
+    if (msg.type === 'lumi-heard-cancel' || !msg.alts?.length) return hideToast();
+    const { f, button, before } = job;
+    const opts = f.type === 'choice' ? f.options : f.el.tagName === 'SELECT' ? [...f.el.options].map((o) => tidy(o.text)) : null;
+    const fits = (a) => opts.some((o) => o && (o.toLowerCase().includes(a.toLowerCase()) || a.toLowerCase().includes(o.toLowerCase())));
+    const said = tidy(opts ? (msg.alts.find(fits) || msg.alts[0]) : msg.alts[0]);
+    const put = setValue(f, said);
+    if (!put) return showToast([el('span', { text: `Lumi heard “${said}”, but it is not one of the choices. Try again, or choose it yourself.` }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+    f.el.focus({ preventScroll: true });
+    f.el.animate?.([{ outline: '4px solid #2fbf71', outlineOffset: '2px' }, { outline: '4px solid transparent', outlineOffset: '2px' }], { duration: 1200 });
+    showToast([
+      el('span', { text: `✓ Lumi wrote: ${put}` }),
+      el('button', { class: 'btn', text: '↩ Undo', onclick: () => { undoValue(f, before); hideToast(); } }),
+      el('button', { class: 'btn main', text: '🎤 Again', onclick: () => listenInto(f, button) }),
+      el('button', { class: 'btn', text: '✕', onclick: hideToast }),
+    ]);
   }
   function showField(f) {
     const n = f.type === 'choice' ? f.group[0] : f.el;
@@ -1518,7 +1487,7 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
     ];
     const btns = el('div', { class: 'fb' }, [
       compact ? null : el('button', { class: 'btn', text: '👉 Show me', onclick: () => showField(f) }),
-      !f.secret && SR && !['date', 'range', 'color'].includes(f.type) ? el('button', { class: 'btn main', text: '🎤 Say it', onclick: (e) => listenInto(f, e.currentTarget) }) : null,
+      !f.secret && !['date', 'range', 'color'].includes(f.type) ? el('button', { class: 'btn main', text: '🎤 Say it', onclick: (e) => listenInto(f, e.currentTarget) }) : null,
       !f.secret && h ? el('button', { class: 'btn', text: '🔊', 'aria-label': t('Listen'), onclick: (e) => speak([{ el: e.currentTarget, para: { text: `${f.label}. ${h.help}` }, start: 0, end: 1e9 }], e.currentTarget) }) : null,
     ]);
     return el('div', { class: 'field' }, [...kids, btns]);
@@ -1734,6 +1703,7 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
       if (msg.mode === 'remind') remindFrom(msg.text);
     }
     if (msg.type === 'lumi-flash') flash(msg.text);
+    if (msg.type === 'lumi-heard' || msg.type === 'lumi-heard-cancel') heard(msg);
     if (msg.type === 'toggle') {
       if (panel.classList.contains('open')) close();
       else { open(); render(); }

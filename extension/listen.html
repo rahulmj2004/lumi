@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lumi is listening</title>
+<style>
+@font-face{font-family:Lexend;src:url(fonts/lexend.woff2) format("woff2")}
+*{box-sizing:border-box}
+body{margin:0;font:16px/1.5 Lexend,system-ui,sans-serif;background:#FFF8E7;color:#1f1b2e;display:flex;flex-direction:column;min-height:100vh}
+header{background:#7C5CFF;color:#fff;padding:12px 16px;font-weight:700;display:flex;align-items:center;gap:10px}
+header img{width:26px;height:26px;border-radius:7px;background:#fff}
+main{flex:1;padding:16px;display:flex;flex-direction:column;gap:12px}
+.what{font-size:15px;color:#5b5570}
+.what b{color:#1f1b2e}
+.mic{width:84px;height:84px;border-radius:50%;margin:4px auto;display:grid;place-items:center;font-size:38px;background:#e5484d;color:#fff;border:0;cursor:pointer}
+.mic.on{animation:p 1.2s ease-in-out infinite}
+.mic.off{background:#7C5CFF}
+@keyframes p{50%{box-shadow:0 0 0 14px rgba(229,72,77,.22)}}
+#state{text-align:center;font-weight:600}
+#heard{min-height:56px;background:#fff;border:2px solid #e8dfc8;border-radius:14px;padding:10px 12px;font-size:20px;word-break:break-word}
+#heard.empty{color:#9a927f;font-size:15px}
+.tip{font-size:13px;color:#5b5570}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button.b{flex:1;min-height:46px;border-radius:12px;border:1px solid #d9cfee;background:#fff;color:#1f1b2e;font:600 15px Lexend,sans-serif;cursor:pointer}
+button.b.main{background:#7C5CFF;color:#fff;border-color:#7C5CFF}
+button.b:disabled{opacity:.45;cursor:default}
+#cancel{flex:none}
+.err{background:#ffe9e9;color:#8a1c1c;border-radius:12px;padding:10px 12px;font-size:14px;display:none}
+</style>
+</head>
+<body>
+<header><img src="icons/icon48.png" alt="">Lumi voice typing</header>
+<main>
+  <div class="what" id="what"></div>
+  <button class="mic on" id="mic" aria-label="Stop or start listening">🎤</button>
+  <div id="state" role="status">Starting the microphone…</div>
+  <div id="heard" class="empty" aria-live="polite">Your words will show here.</div>
+  <div class="err" id="err" role="alert"></div>
+  <div class="tip" id="tip"></div>
+  <div class="row">
+    <button class="b" id="again">🎤 Say again</button>
+    <button class="b main" id="use" disabled>✓ Write it</button>
+  </div>
+  <button class="b" id="cancel">Cancel</button>
+</main>
+<script src="listen.js"></script>
+</body>
+</html>
