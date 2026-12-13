@@ -28,7 +28,8 @@
 @font-face{font-family:"Atkinson Hyperlegible";src:url(${url('fonts/atkinson-400.woff2')}) format("woff2");font-weight:400;font-display:swap}
 @font-face{font-family:"Atkinson Hyperlegible";src:url(${url('fonts/atkinson-700.woff2')}) format("woff2");font-weight:700;font-display:swap}
 @font-face{font-family:"Comic Neue";src:url(${url('fonts/comicneue-400.woff2')}) format("woff2");font-weight:400;font-display:swap}
-@font-face{font-family:"Comic Neue";src:url(${url('fonts/comicneue-700.woff2')}) format("woff2");font-weight:700;font-display:swap}`;
+@font-face{font-family:"Comic Neue";src:url(${url('fonts/comicneue-700.woff2')}) format("woff2");font-weight:700;font-display:swap}
+.lumi-hearing{outline:4px solid #e5484d!important;outline-offset:3px!important;background:#fff6f6!important}`;
   (document.head || document.documentElement).appendChild(fontTag);
 
   // ---------- page fonts: dyslexia-friendly text on the whole site ----------
@@ -1435,40 +1436,83 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
     n.dispatchEvent(new Event('input', { bubbles: true }));
     n.dispatchEvent(new Event('change', { bubbles: true }));
   }
-  // Voice typing happens in Lumi's own small window (listen.html), so it does not depend on the website's
-  // microphone permission. The words come back here and go into the box.
-  const listenReqs = new Map();
+  // Voice typing right on the page: the words fill into the box live as you speak.
+  let activeRec = null;
+  const canType = (f) => f.type !== 'choice' && f.type !== 'checkbox' && f.el.tagName !== 'SELECT';
+  function writeLive(f, text) { // show the words in the box while the person is still talking
+    const n = f.el;
+    const v = isIdField(f) ? spokenToId(text, f) : text;
+    Object.getOwnPropertyDescriptor(n.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(n, v);
+    n.dispatchEvent(new Event('input', { bubbles: true }));
+  }
   function listenInto(f, button) {
+    if (!SR) return showToast([el('span', { text: 'Voice typing needs Google Chrome or Microsoft Edge.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+    if (activeRec) { activeRec.stop(); return; } // tap again to stop
     const id = isIdField(f);
     const pageLang = (document.documentElement.lang || '').slice(0, 2);
     const userLang = { ml: 'ml-IN', hi: 'hi-IN', ta: 'ta-IN' }[S.lang];
     // names, IDs, emails and numbers are written in English letters on most forms, so listen in English for them
-    const lang = !id && userLang && (f.el.tagName === 'TEXTAREA' || pageLang === S.lang || f.type === 'choice' || f.el.tagName === 'SELECT') ? userLang : 'en-IN';
-    const req = Math.random().toString(36).slice(2);
-    listenReqs.set(req, { f, button, before: f.el.value });
-    const hint = id ? 'Say it slowly. For symbols say "underscore", "dot", "at" or "dash". Say "capital A" for a big letter.' : 'Speak, then press ✓ Write it.';
-    chrome.runtime.sendMessage({ type: 'lumi-listen', req, lang, label: f.label, hint });
-    showToast([el('span', { text: '🎤 Lumi opened a small window to listen. Speak there.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
-  }
-  function heard(msg) {
-    const job = listenReqs.get(msg.req);
-    if (!job) return;
-    listenReqs.delete(msg.req);
-    if (msg.type === 'lumi-heard-cancel' || !msg.alts?.length) return hideToast();
-    const { f, button, before } = job;
-    const opts = f.type === 'choice' ? f.options : f.el.tagName === 'SELECT' ? [...f.el.options].map((o) => tidy(o.text)) : null;
-    const fits = (a) => opts.some((o) => o && (o.toLowerCase().includes(a.toLowerCase()) || a.toLowerCase().includes(o.toLowerCase())));
-    const said = tidy(opts ? (msg.alts.find(fits) || msg.alts[0]) : msg.alts[0]);
-    const put = setValue(f, said);
-    if (!put) return showToast([el('span', { text: `Lumi heard “${said}”, but it is not one of the choices. Try again, or choose it yourself.` }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
-    f.el.focus({ preventScroll: true });
-    f.el.animate?.([{ outline: '4px solid #2fbf71', outlineOffset: '2px' }, { outline: '4px solid transparent', outlineOffset: '2px' }], { duration: 1200 });
-    showToast([
-      el('span', { text: `✓ Lumi wrote: ${put}` }),
-      el('button', { class: 'btn', text: '↩ Undo', onclick: () => { undoValue(f, before); hideToast(); } }),
-      el('button', { class: 'btn main', text: '🎤 Again', onclick: () => listenInto(f, button) }),
-      el('button', { class: 'btn', text: '✕', onclick: hideToast }),
-    ]);
+    const rec = new SR();
+    rec.lang = !id && userLang && (f.el.tagName === 'TEXTAREA' || pageLang === S.lang || f.type === 'choice' || f.el.tagName === 'SELECT') ? userLang : 'en-IN';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 3;
+    activeRec = rec;
+    const before = f.el.value;
+    const label = button.textContent;
+    let heard = '', alts = [], failed = false;
+    button.textContent = '■ Stop';
+    button.classList.add('listening');
+    f.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    f.el.classList.add('lumi-hearing');
+    const live = el('span', { text: '🎤 Listening… ' + (id ? 'Say it slowly. For symbols say “underscore”, “dot”, “at” or “dash”.' : 'Speak now.') });
+    showToast([live, el('button', { class: 'btn', text: '■ Stop', onclick: () => rec.stop() })]);
+    rec.onresult = (e) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) { alts = [...r].map((a) => tidy(a.transcript)).filter(Boolean); heard = alts[0] || heard; }
+        else interim += r[0].transcript;
+      }
+      const now = tidy(interim) || heard;
+      if (now && canType(f)) writeLive(f, now); // live filling
+      live.textContent = `🎤 ${now || 'Listening…'}`;
+    };
+    rec.onerror = (e) => {
+      failed = e.error !== 'no-speech' && e.error !== 'aborted';
+      if (!failed) return;
+      const msg = {
+        'not-allowed': 'Lumi needs the microphone. Click the 🎤 or 🔒 icon in the address bar, choose Allow, then tap Say it again.',
+        'service-not-allowed': 'Lumi needs the microphone. Click the 🔒 icon in the address bar and allow the microphone.',
+        'audio-capture': 'Lumi could not find a microphone. Check that one is plugged in and turned on.',
+        network: 'Voice typing needs the internet. Check your connection and try again.',
+      }[e.error] || 'Voice typing did not work. Try again.';
+      showToast([el('span', { text: msg }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+    };
+    rec.onend = () => {
+      activeRec = null;
+      button.textContent = label;
+      button.classList.remove('listening');
+      f.el.classList.remove('lumi-hearing');
+      if (failed) { if (canType(f)) undoValue(f, before); return; }
+      if (!heard) {
+        if (canType(f)) undoValue(f, before);
+        return showToast([el('span', { text: 'Lumi did not hear anything. Tap 🎤 Say it and speak a little louder.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+      }
+      const opts = f.type === 'choice' ? f.options : f.el.tagName === 'SELECT' ? [...f.el.options].map((o) => tidy(o.text)) : null;
+      const fits = (a) => opts.some((o) => o && (o.toLowerCase().includes(a.toLowerCase()) || a.toLowerCase().includes(o.toLowerCase())));
+      const said = opts ? (alts.find(fits) || heard) : heard;
+      const put = setValue(f, said);
+      if (!put) return showToast([el('span', { text: `Lumi heard “${said}”, but it is not one of the choices. Try again, or choose it yourself.` }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+      f.el.animate?.([{ outline: '4px solid #2fbf71', outlineOffset: '2px' }, { outline: '4px solid transparent', outlineOffset: '2px' }], { duration: 1200 });
+      showToast([
+        el('span', { text: `✓ Lumi wrote: ${put}` }),
+        el('button', { class: 'btn', text: '↩ Undo', onclick: () => { undoValue(f, before); hideToast(); } }),
+        el('button', { class: 'btn main', text: '🎤 Again', onclick: () => { hideToast(); listenInto(f, button); } }),
+        el('button', { class: 'btn', text: '✕', onclick: hideToast }),
+      ]);
+    };
+    try { rec.start(); } catch { activeRec = null; button.textContent = label; button.classList.remove('listening'); f.el.classList.remove('lumi-hearing'); }
   }
   function showField(f) {
     const n = f.type === 'choice' ? f.group[0] : f.el;
@@ -1487,7 +1531,7 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
     ];
     const btns = el('div', { class: 'fb' }, [
       compact ? null : el('button', { class: 'btn', text: '👉 Show me', onclick: () => showField(f) }),
-      !f.secret && !['date', 'range', 'color'].includes(f.type) ? el('button', { class: 'btn main', text: '🎤 Say it', onclick: (e) => listenInto(f, e.currentTarget) }) : null,
+      !f.secret && SR && !['date', 'range', 'color'].includes(f.type) ? el('button', { class: 'btn main', text: '🎤 Say it', onclick: (e) => listenInto(f, e.currentTarget) }) : null,
       !f.secret && h ? el('button', { class: 'btn', text: '🔊', 'aria-label': t('Listen'), onclick: (e) => speak([{ el: e.currentTarget, para: { text: `${f.label}. ${h.help}` }, start: 0, end: 1e9 }], e.currentTarget) }) : null,
     ]);
     return el('div', { class: 'field' }, [...kids, btns]);
@@ -1703,7 +1747,6 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
       if (msg.mode === 'remind') remindFrom(msg.text);
     }
     if (msg.type === 'lumi-flash') flash(msg.text);
-    if (msg.type === 'lumi-heard' || msg.type === 'lumi-heard-cancel') heard(msg);
     if (msg.type === 'toggle') {
       if (panel.classList.contains('open')) close();
       else { open(); render(); }
