@@ -55,6 +55,18 @@ nav .dls{display:flex;gap:8px;flex-wrap:wrap}
 .why p{color:var(--soft);margin:0}
 .cog{display:inline-block;background:var(--cream);color:var(--vi2);font-weight:600;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:14px}
 
+/* demos */
+.demos{background:var(--cream)}
+.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:28px}
+.demo{background:var(--panel);border:1px solid var(--line);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+.demo video{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1f1b2e}
+.demo .cap{padding:18px 20px 20px;display:grid;gap:6px}
+.demo .cap p{color:var(--soft);margin:0}
+.demo .row{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:8px}
+.demo .row button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:500 14px Lexend,sans-serif;cursor:pointer}
+.demo .nbtn{min-height:40px}
+.full{margin-top:18px;font-size:15px;color:var(--soft)}
+
 /* hero */
 .hero{background:var(--vi);color:#fff;padding-top:clamp(24px,4vw,56px);padding-bottom:0;overflow:hidden}
 .hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:end}
@@ -149,6 +161,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
 
 @media(max-width:820px){
  nav .dls{margin-left:auto}
+ .dgrid{grid-template-columns:minmax(0,1fr)}
  .hero .in,.fgrid,.two{grid-template-columns:minmax(0,1fr)}
  .hero .copy{padding-bottom:8px}
  .stage{min-height:400px}
@@ -166,6 +179,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
   <a class="logo" href="#top"><b>✦</b>Lumi</a>
   <div class="links">
    <a href="#who">Who it's for</a>
+   <a href="#demo">See it work</a>
    <a href="#how">How it works</a>
    <a href="#features">Features</a>
    <a href="#install">Install</a>
@@ -238,6 +252,32 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
    <div><h3>Act</h3><p>Steps to follow, days left, money and percentages made clear, and help filling in forms.</p></div>
    <div><h3>Stay focused</h3><p>Moving things stop, clutter goes, and you read one part at a time.</p></div>
   </div>
+ </div>
+</section>
+
+<section class="band demos" id="demo">
+ <div class="in">
+  <h2>See Lumi in action</h2>
+  <p class="lead">Short recordings of the real app on a phone and the real extension on a university website.</p>
+  <div class="dgrid">
+   <figure class="demo" style="margin:0">
+    <video src="lumi-app-demo.mp4" poster="lumi-app-demo.jpg" muted loop playsinline preload="metadata" aria-label="Lumi Android app: a notice made simple, numbers shown as money, focus mode, picture steps and reminders"></video>
+    <figcaption class="cap">
+     <h3>Lumi for Android</h3>
+     <p>Simple words, numbers made real, one part at a time, picture steps and reminders that speak.</p>
+     <div class="row"><button type="button" class="pp">Pause</button><a class="nbtn dl" href="lumi-1.1.0-arm64.apk">Download Android app</a></div>
+    </figcaption>
+   </figure>
+   <figure class="demo" style="margin:0">
+    <video src="lumi-extension-demo.mp4" poster="lumi-extension-demo.jpg" muted loop playsinline preload="metadata" aria-label="Lumi Chrome extension on the University of Kerala exam site: what's on this page, easy page, days left, focus mode, reminders, pictures and a notice PDF made easy"></video>
+    <figcaption class="cap">
+     <h3>Lumi for Chrome</h3>
+     <p>What's on this page, easy words, days left, focus mode, reminders, pictures and notice PDFs made easy.</p>
+     <div class="row"><button type="button" class="pp">Pause</button><a class="nbtn alt" style="border:1px solid var(--line)" href="lumi-chrome-extension.zip">Download Chrome extension</a></div>
+    </figcaption>
+   </figure>
+  </div>
+  <p class="full">Want the whole tour? <a href="lumi-features.mp4">Watch the full demo video</a> (under a minute).</p>
  </div>
 </section>
 
@@ -391,6 +431,16 @@ const ws=pt.querySelectorAll('.w');
 const mark=i=>ws.forEach((w,j)=>w.innerHTML=j===i?`<mark>${said[j]}</mark>`:said[j]);
 mark(5);
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let i=5;setInterval(()=>{i=(i+1)%said.length;mark(i)},650)}
+
+/* demo videos: play when on screen, still for reduced motion */
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+document.querySelectorAll('.demo').forEach(d=>{
+ const v=d.querySelector('video'),b=d.querySelector('.pp');let user=still;
+ const set=()=>b.textContent=v.paused?'Play':'Pause';
+ v.addEventListener('play',set);v.addEventListener('pause',set);set();
+ b.addEventListener('click',()=>{if(v.paused){user=false;v.play()}else{user=true;v.pause()}});
+ new IntersectionObserver(([e])=>{if(e.isIntersecting&&!user)v.play().catch(()=>{});else if(!e.isIntersecting)v.pause()},{threshold:.35}).observe(v);
+});
 
 /* reading view demo */
 const themes=[['Cream','#FFF8E7','#2B2622','#FFD66B'],['Mint','#E9F7F1','#1E2B26','#A8E6CF'],['Sky','#E8F1FB','#1C2433','#B9D8FF'],['Peach','#FDEDE4','#2E221D','#FFC4A3'],['Night','#1E1C26','#EDE7D9','#6B5BD6']];
