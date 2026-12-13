@@ -120,9 +120,9 @@ nav .dls{display:flex;gap:8px;flex-wrap:wrap}
 .ctrl span.on b{transform:scale(1.12);box-shadow:0 0 0 6px rgba(124,92,255,.25)}
 @media(prefers-reduced-motion:no-preference){
  .bubble{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
- .hero .copy>*{animation:up .7s both}
+ .hero .copy>*{animation:up .45s both}
  .hero .copy>:nth-child(2){animation-delay:.1s}.hero .copy>:nth-child(3){animation-delay:.2s}.hero .copy>:nth-child(n+4){animation-delay:.3s}
- .stage{animation:up .9s .15s both}
+ .stage{animation:up .55s .1s both}
  @keyframes up{from{opacity:0;transform:translateY(28px)}}
 }
 
@@ -284,7 +284,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
   <p class="lead">Short recordings of the real app on a phone and the real extension on a university website.</p>
   <div class="dgrid">
    <figure class="demo" style="margin:0">
-    <video src="lumi-app-demo.mp4" poster="lumi-app-demo.jpg" autoplay muted loop playsinline preload="auto" aria-label="Lumi Android app: a notice made simple, numbers shown as money, focus mode, picture steps and reminders"></video>
+    <video data-src="lumi-app-demo.mp4" poster="lumi-app-demo.jpg" muted loop playsinline preload="none" aria-label="Lumi Android app: a notice made simple, numbers shown as money, focus mode, picture steps and reminders"></video>
     <figcaption class="cap">
      <h3>Lumi for Android</h3>
      <p>Simple words, numbers made real, one part at a time, picture steps and reminders that speak.</p>
@@ -292,7 +292,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
     </figcaption>
    </figure>
    <figure class="demo" style="margin:0">
-    <video src="lumi-extension-demo.mp4" poster="lumi-extension-demo.jpg" autoplay muted loop playsinline preload="auto" aria-label="Lumi Chrome extension on the University of Kerala exam site: what's on this page, easy page, days left, focus mode, reminders, pictures and a notice PDF made easy"></video>
+    <video data-src="lumi-extension-demo.mp4" poster="lumi-extension-demo.jpg" muted loop playsinline preload="none" aria-label="Lumi Chrome extension on the University of Kerala exam site: what's on this page, easy page, days left, focus mode, reminders, pictures and a notice PDF made easy"></video>
     <figcaption class="cap">
      <h3>Lumi for Chrome</h3>
      <p>What's on this page, easy words, days left, focus mode, reminders, pictures and notice PDFs made easy.</p>
@@ -460,14 +460,14 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches){showEasy();mark(5)}
 else (async()=>{
  for(;;){
   chips.classList.remove('on');pt.style.opacity=0;await wait(350);
-  showHard();pt.style.opacity=1;await wait(2200);
-  fing.classList.add('on');tA.classList.add('on');await wait(650);
-  bub.classList.add('tap');await wait(700);
+  showHard();pt.style.opacity=1;await wait(1300);
+  fing.classList.add('on');tA.classList.add('on');await wait(400);
+  bub.classList.add('tap');await wait(450);
   fing.classList.remove('on');bub.classList.remove('tap');tA.classList.remove('on');
-  pt.style.opacity=0;await wait(350);showEasy();pt.style.opacity=1;chips.classList.add('on');await wait(1300);
+  pt.style.opacity=0;await wait(350);showEasy();pt.style.opacity=1;chips.classList.add('on');await wait(700);
   lis.classList.add('on');tB.classList.add('on');
-  for(let i=0;i<said.length;i++){mark(i);await wait(430)}
-  mark(-1);lis.classList.remove('on');tB.classList.remove('on');await wait(2000);
+  for(let i=0;i<said.length;i++){mark(i);await wait(300)}
+  mark(-1);lis.classList.remove('on');tB.classList.remove('on');await wait(1100);
  }
 })();
 
@@ -480,8 +480,8 @@ document.querySelectorAll('.demo').forEach(d=>{
  const set=()=>b.textContent=v.paused?'Play':'Pause';
  v.addEventListener('play',set);v.addEventListener('pause',set);
  b.addEventListener('click',()=>{if(v.paused){user=false;v.play()}else{user=true;v.pause()}});
- if(still)v.pause();else{go();v.addEventListener('canplay',go,{once:true})}
- new IntersectionObserver(([e])=>{if(e.isIntersecting)go()},{threshold:.1}).observe(v);
+ const load=()=>{if(!v.src){v.src=v.dataset.src;v.preload='auto';v.addEventListener('canplay',go,{once:true})}};
+ new IntersectionObserver(([e])=>{if(e.isIntersecting){load();go()}},{rootMargin:'600px 0px'}).observe(v);
  set();
 });
 
@@ -500,6 +500,6 @@ fo.addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=+b.da
 draw();
 }
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 </body>
 </html>
