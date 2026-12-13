@@ -284,7 +284,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
   <p class="lead">Short recordings of the real app on a phone and the real extension on a university website.</p>
   <div class="dgrid">
    <figure class="demo" style="margin:0">
-    <video src="lumi-app-demo.mp4" poster="lumi-app-demo.jpg" muted loop playsinline preload="metadata" aria-label="Lumi Android app: a notice made simple, numbers shown as money, focus mode, picture steps and reminders"></video>
+    <video src="lumi-app-demo.mp4" poster="lumi-app-demo.jpg" autoplay muted loop playsinline preload="auto" aria-label="Lumi Android app: a notice made simple, numbers shown as money, focus mode, picture steps and reminders"></video>
     <figcaption class="cap">
      <h3>Lumi for Android</h3>
      <p>Simple words, numbers made real, one part at a time, picture steps and reminders that speak.</p>
@@ -292,7 +292,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
     </figcaption>
    </figure>
    <figure class="demo" style="margin:0">
-    <video src="lumi-extension-demo.mp4" poster="lumi-extension-demo.jpg" muted loop playsinline preload="metadata" aria-label="Lumi Chrome extension on the University of Kerala exam site: what's on this page, easy page, days left, focus mode, reminders, pictures and a notice PDF made easy"></video>
+    <video src="lumi-extension-demo.mp4" poster="lumi-extension-demo.jpg" autoplay muted loop playsinline preload="auto" aria-label="Lumi Chrome extension on the University of Kerala exam site: what's on this page, easy page, days left, focus mode, reminders, pictures and a notice PDF made easy"></video>
     <figcaption class="cap">
      <h3>Lumi for Chrome</h3>
      <p>What's on this page, easy words, days left, focus mode, reminders, pictures and notice PDFs made easy.</p>
@@ -471,14 +471,18 @@ else (async()=>{
  }
 })();
 
-/* demo videos: play when on screen, still for reduced motion */
+/* demo videos: play live on open, pause only when the visitor asks or for reduced motion */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.demo').forEach(d=>{
  const v=d.querySelector('video'),b=d.querySelector('.pp');let user=still;
+ v.muted=true;v.defaultMuted=true;
+ const go=()=>{if(!user)v.play().catch(()=>{})};
  const set=()=>b.textContent=v.paused?'Play':'Pause';
- v.addEventListener('play',set);v.addEventListener('pause',set);set();
+ v.addEventListener('play',set);v.addEventListener('pause',set);
  b.addEventListener('click',()=>{if(v.paused){user=false;v.play()}else{user=true;v.pause()}});
- new IntersectionObserver(([e])=>{if(e.isIntersecting&&!user)v.play().catch(()=>{});else if(!e.isIntersecting)v.pause()},{threshold:.35}).observe(v);
+ if(still)v.pause();else{go();v.addEventListener('canplay',go,{once:true})}
+ new IntersectionObserver(([e])=>{if(e.isIntersecting)go()},{threshold:.1}).observe(v);
+ set();
 });
 
 /* reading view demo */
