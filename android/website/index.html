@@ -102,7 +102,29 @@ nav .dls{display:flex;gap:8px;flex-wrap:wrap}
 .tag{position:absolute;z-index:3;background:#fff;color:#1f1b2e;font-size:13px;font-weight:500;padding:7px 12px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap}
 .tag.a{right:calc(50% - min(150px,39vw) - 40px);top:66px}
 .tag.b{left:calc(50% - min(150px,39vw) - 34px);top:340px}
-@media(prefers-reduced-motion:no-preference){.bubble{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}}
+/* live hero demo */
+.read{transition:opacity .35s}
+.read.hard{padding-right:40px;font-size:14px;line-height:1.55;letter-spacing:0;word-spacing:0;color:#5d554a}
+.top span{transition:opacity .3s}
+.chips span{transform:scale(0);opacity:0;transition:transform .35s cubic-bezier(.3,1.6,.5,1),opacity .2s}
+.chips.on span{transform:scale(1);opacity:1}
+.chips.on span:nth-child(2){transition-delay:.12s}.chips.on span:nth-child(3){transition-delay:.24s}
+.tag{transition:background .25s,transform .25s}
+.tag.on{background:var(--hl);transform:scale(1.08)}
+.bubble::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:3px solid #fff;opacity:0}
+.bubble.tap::after{animation:ring .8s ease-out}
+@keyframes ring{0%{opacity:1;transform:scale(.8)}100%{opacity:0;transform:scale(1.9)}}
+.finger{position:absolute;z-index:4;width:30px;height:30px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 6px rgba(255,255,255,.35);opacity:0;pointer-events:none;transition:opacity .3s,transform .5s ease-out;right:calc(50% - min(150px,39vw) - 10px);top:136px;transform:translate(40px,60px)}
+.finger.on{opacity:1;transform:none}
+.ctrl span:nth-child(2) b{transition:transform .2s,box-shadow .2s}
+.ctrl span.on b{transform:scale(1.12);box-shadow:0 0 0 6px rgba(124,92,255,.25)}
+@media(prefers-reduced-motion:no-preference){
+ .bubble{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
+ .hero .copy>*{animation:up .7s both}
+ .hero .copy>:nth-child(2){animation-delay:.1s}.hero .copy>:nth-child(3){animation-delay:.2s}.hero .copy>:nth-child(n+4){animation-delay:.3s}
+ .stage{animation:up .9s .15s both}
+ @keyframes up{from{opacity:0;transform:translateY(28px)}}
+}
 
 /* ways */
 .ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:28px}
@@ -212,18 +234,19 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
   </div>
 
   <div class="stage" aria-label="Lumi on a phone: the bubble floats over the screen and the reader shows simplified text with the spoken word highlighted">
-   <span class="tag a">Tap to simplify</span>
-   <div class="bubble" aria-hidden="true">✦</div>
-   <span class="tag b">Read aloud</span>
+   <span class="tag a" id="tagA">Tap to simplify</span>
+   <div class="bubble" id="bubble" aria-hidden="true">✦</div>
+   <div class="finger" id="finger" aria-hidden="true"></div>
+   <span class="tag b" id="tagB">Read aloud</span>
    <div class="phone">
     <div class="screen">
      <div class="bar"><span>9:41</span><span>● ● ▮</span></div>
-     <div class="top"><i>✦</i>Made easy · from Chrome</div>
+     <div class="top"><i>✦</i><span id="topLabel">Made easy · from Chrome</span></div>
      <div class="read" id="phoneText"></div>
-     <div class="chips"><span>photosynthesis</span><span>energy</span><span>sunlight</span></div>
+     <div class="chips on" id="chips"><span>photosynthesis</span><span>energy</span><span>sunlight</span></div>
      <div class="ctrl">
       <span><b>A</b>Text</span>
-      <span><b>▶</b>Listen</span>
+      <span id="listen"><b>▶</b>Listen</span>
       <span><b>?</b>Ask</span>
       <span><b>♡</b>Save</span>
      </div>
@@ -423,14 +446,30 @@ document.getElementById('steps').innerHTML=[
  ['Add an AI key','In Lumi\'s Settings tab, paste a free Groq or Gemini API key. This lets Lumi simplify text and answer questions.']
 ].map(([h,p])=>`<li><div><h3>${h}</h3><p>${p}</p></div></li>`).join('');
 
-/* phone: word-by-word highlight */
+/* phone: live demo. Hard text, tap the bubble, easy words, read aloud word by word */
+const hard='Photosynthesis is the biochemical process by which chlorophyll-containing organisms convert light energy into chemical energy, which is stored in glucose.';
 const said='Plants make their own food. They use sunlight, water and air. This is called photosynthesis.'.split(' ');
-const pt=document.getElementById('phoneText');
-pt.innerHTML=said.map(w=>`<span class="w">${w}</span>`).join(' ');
-const ws=pt.querySelectorAll('.w');
+const $=id=>document.getElementById(id);
+const pt=$('phoneText'),chips=$('chips'),lab=$('topLabel'),bub=$('bubble'),fing=$('finger'),tA=$('tagA'),tB=$('tagB'),lis=$('listen');
+let ws=[];
+const showEasy=()=>{pt.classList.remove('hard');pt.innerHTML=said.map(w=>`<span class="w">${w}</span>`).join(' ');ws=pt.querySelectorAll('.w');lab.textContent='Made easy · from Chrome'};
+const showHard=()=>{pt.classList.add('hard');pt.textContent=hard;lab.textContent='Biology notes · Chrome'};
 const mark=i=>ws.forEach((w,j)=>w.innerHTML=j===i?`<mark>${said[j]}</mark>`:said[j]);
-mark(5);
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let i=5;setInterval(()=>{i=(i+1)%said.length;mark(i)},650)}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){showEasy();mark(5)}
+else (async()=>{
+ for(;;){
+  chips.classList.remove('on');pt.style.opacity=0;await wait(350);
+  showHard();pt.style.opacity=1;await wait(2200);
+  fing.classList.add('on');tA.classList.add('on');await wait(650);
+  bub.classList.add('tap');await wait(700);
+  fing.classList.remove('on');bub.classList.remove('tap');tA.classList.remove('on');
+  pt.style.opacity=0;await wait(350);showEasy();pt.style.opacity=1;chips.classList.add('on');await wait(1300);
+  lis.classList.add('on');tB.classList.add('on');
+  for(let i=0;i<said.length;i++){mark(i);await wait(430)}
+  mark(-1);lis.classList.remove('on');tB.classList.remove('on');await wait(2000);
+ }
+})();
 
 /* demo videos: play when on screen, still for reduced motion */
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
