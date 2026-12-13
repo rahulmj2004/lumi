@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Lumi for Android</title>
-<meta name="claude:search" content="Download page for Lumi, a reading helper for people with dyslexia, as an Android app and a Chrome extension. It shows a phone with a floating bubble that simplifies text, reads it aloud with word highlighting and scans text in images. Visitors download the APK or the extension and follow install steps. A product landing page in violet and cream.">
+<title>Lumi: reading and cognitive accessibility helper</title>
+<meta name="claude:search" content="Download page for Lumi, a reading and cognitive accessibility helper for people with dyslexia, ADHD, memory and learning difficulties, as an Android app and a Chrome extension. It shows a phone with a floating bubble that simplifies text, reads it aloud with word highlighting and scans text in images. Visitors download the APK or the extension and follow install steps. A product landing page in violet and cream.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -34,6 +34,26 @@ nav .in{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex
 nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
 nav .links a{text-decoration:none;opacity:.9;font-size:15px}
 nav .links a:hover{opacity:1;text-decoration:underline}
+
+nav .dls{display:flex;gap:8px;flex-wrap:wrap}
+.nbtn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:6px 14px;border-radius:999px;background:var(--hl);color:#1f1b2e;font:600 14px Lexend,sans-serif;text-decoration:none}
+.nbtn.alt{background:#fff;color:var(--vi)}
+.nbtn svg{width:16px;height:16px}
+.btn.sec{background:#fff;color:var(--vi);box-shadow:0 6px 0 #4a32b8}
+.btn.sec:active{transform:translateY(4px);box-shadow:0 2px 0 #4a32b8}
+.hero .btns{display:flex;flex-wrap:wrap;gap:14px 16px;align-items:center;margin-top:28px}
+.alt-dl{font-size:14px;color:#ddd4ff;margin-top:10px}
+
+/* who */
+.who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.who div{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px}
+.who b{display:block;font-size:17px;margin-bottom:4px}
+.who span{color:var(--soft);font-size:15px}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:36px}
+.why div{border-left:5px solid var(--vi);padding:4px 0 4px 16px}
+.why h3{font-size:20px}
+.why p{color:var(--soft);margin:0}
+.cog{display:inline-block;background:var(--cream);color:var(--vi2);font-weight:600;font-size:14px;padding:4px 12px;border-radius:99px;margin-bottom:14px}
 
 /* hero */
 .hero{background:var(--vi);color:#fff;padding-top:clamp(24px,4vw,56px);padding-bottom:0;overflow:hidden}
@@ -128,11 +148,14 @@ footer{background:#1f1b2e;color:#a59dc2;font-size:14px;border-top:1px solid #2f2
 footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
 
 @media(max-width:820px){
+ nav .dls{margin-left:auto}
  .hero .in,.fgrid,.two{grid-template-columns:minmax(0,1fr)}
  .hero .copy{padding-bottom:8px}
  .stage{min-height:400px}
  nav .links{display:none}
 }
+@media(max-width:820px){.who{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.who{grid-template-columns:minmax(0,1fr)}nav .in{gap:10px}.nbtn{font-size:13px;padding:6px 11px;min-height:38px}.nbtn svg{display:none}.logo{font-size:20px}}
 @media(max-width:420px){.tag{display:none}.bubble{right:6px}}
 </style>
 </head>
@@ -142,10 +165,15 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
  <div class="in">
   <a class="logo" href="#top"><b>✦</b>Lumi</a>
   <div class="links">
+   <a href="#who">Who it's for</a>
    <a href="#how">How it works</a>
    <a href="#features">Features</a>
    <a href="#install">Install</a>
    <a href="#chrome">Chrome</a>
+  </div>
+  <div class="dls">
+   <a class="nbtn dl" href="lumi-1.1.0-arm64.apk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>Android app</a>
+   <a class="nbtn alt" href="lumi-chrome-extension.zip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>Chrome extension</a>
   </div>
  </div>
 </nav>
@@ -154,15 +182,19 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
  <div class="in">
   <div class="copy">
    <h1>Easy reading, in every app on your phone</h1>
-   <p class="lead">Lumi is a reading helper for people with dyslexia. Tap the floating ✦ bubble to make any text simpler, hear it read aloud word by word, and ask questions about it.</p>
-   <p style="margin-top:28px">
+   <p class="lead">Lumi is a reading and cognitive accessibility helper for people with dyslexia, ADHD, memory or learning difficulties. It makes hard text simple, reads it aloud, and helps you understand, remember and act on what you read.</p>
+   <div class="btns">
     <a class="btn main dl" href="lumi-1.1.0-arm64.apk">
      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>
-     Download for Android
+     Download Android app
     </a>
-    <a class="ghost" href="#install">How to install</a>
-   </p>
-   <div class="meta"><span>Version 1.1.0</span><span>APK, about <span class="size">39 MB</span></span><span>Free</span></div>
+    <a class="btn sec" href="lumi-chrome-extension.zip">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>
+     Download Chrome extension
+    </a>
+   </div>
+   <p class="alt-dl">Older or 32-bit phone? <a href="lumi-1.1.0-armv7.apk">Download this version</a> · <a href="#install">How to install</a></p>
+   <div class="meta"><span>App version 1.1.0 · about 39 MB</span><span>Extension version 1.5.1 · about 650 KB</span><span>Free</span><span>Android 7 or newer</span></div>
   </div>
 
   <div class="stage" aria-label="Lumi on a phone: the bubble floats over the screen and the reader shows simplified text with the spoken word highlighted">
@@ -186,6 +218,28 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
   </div>
  </div>
 </header>
+
+<section class="band" id="who">
+ <div class="in">
+  <span class="cog">Cognitive accessibility</span>
+  <h2>Who Lumi is for</h2>
+  <p class="lead">Lumi is for anyone who finds reading, understanding or remembering written information hard. It lowers the thinking effort (cognitive load) that long, busy or official text asks of you.</p>
+  <div class="who">
+   <div><b>People with dyslexia</b><span>Words read aloud and highlighted, simpler wording, reading fonts and colours.</span></div>
+   <div><b>People with ADHD</b><span>Focus mode, a reading ruler, still pages and the main point first.</span></div>
+   <div><b>Memory difficulties</b><span>Deadlines become reminders that speak and pop up the day before.</span></div>
+   <div><b>Learning or intellectual disability</b><span>Easy words, picture steps and numbers shown in a real-life way.</span></div>
+   <div><b>After a stroke or brain injury</b><span>Short, calm answers and one thing at a time.</span></div>
+   <div><b>Older adults and new readers</b><span>Notices, forms and bills explained in your own language: English, Malayalam, Hindi or Tamil.</span></div>
+  </div>
+  <div class="why">
+   <div><h3>Understand</h3><p>Hard text becomes easy words or a picture story. Notices start with "Do I need to do anything?"</p></div>
+   <div><h3>Remember</h3><p>One tap turns a date in any text into a reminder that is read aloud on the day.</p></div>
+   <div><h3>Act</h3><p>Steps to follow, days left, money and percentages made clear, and help filling in forms.</p></div>
+   <div><h3>Stay focused</h3><p>Moving things stop, clutter goes, and you read one part at a time.</p></div>
+  </div>
+ </div>
+</section>
 
 <section class="band" id="how">
  <div class="in">
@@ -225,7 +279,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
     <li>Lumi uses an Android accessibility service so the bubble can read the text on screen. It does not need "draw over other apps".</li>
     <li>Text you simplify is sent to the AI service you choose in Settings. Screen scanning and the offline voice run on the phone.</li>
     <li>Scanning text inside images and PDFs needs Android 11 or newer.</li>
-    <li>This build is for 64-bit phones, which covers almost every phone from the last several years.</li>
+    <li>The main download is for 64-bit phones, which covers almost every phone from the last several years. For an older or 32-bit phone, use the <a href="lumi-1.1.0-armv7.apk">32-bit version</a>.</li>
    </ul>
   </aside>
  </div>
@@ -282,7 +336,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-betwe
 
 <footer class="band" style="padding-block:24px">
  <div class="in">
-  <span>✦ Lumi, a reading helper for dyslexia</span>
+  <span>✦ Lumi, a reading and cognitive accessibility helper</span>
   <span>Made with Flutter and Kotlin</span>
  </div>
 </footer>
