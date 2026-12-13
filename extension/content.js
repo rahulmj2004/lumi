@@ -14,7 +14,7 @@
   const FONTS = ['Lexend', 'Atkinson Hyperlegible', 'Comic Neue'];
   const LEVELS = ['Very simple', 'Simple', 'Standard'];
   const LANGS = [['en', 'English'], ['ml', 'മലയാളം'], ['hi', 'हिन्दी'], ['ta', 'தமிழ்']];
-  const DEFAULTS = { remindVoice: true, remindFlash: true, lang: 'en', level: 'Simple', theme: 0, font: 'Lexend', size: 19, letter: 0.04, rate: 1, pageMode: false, calm: false, serverUrl: '' };
+  const DEFAULTS = { remindVoice: true, remindFlash: true, lang: 'en', level: 'Simple', theme: 0, font: 'Lexend', size: 19, letter: 0.04, line: 1.8, rate: 1, pageMode: false, pageColors: false, calm: false, serverUrl: '' };
   let S = { ...DEFAULTS };
   const url = (p) => chrome.runtime.getURL(p);
   const save = () => chrome.storage.sync.set(S).catch(() => {});
@@ -31,14 +31,42 @@
 @font-face{font-family:"Comic Neue";src:url(${url('fonts/comicneue-700.woff2')}) format("woff2");font-weight:700;font-display:swap}
 .lumi-hearing{outline:4px solid #e5484d!important;outline-offset:3px!important;background:#fff6f6!important}`;
   (document.head || document.documentElement).appendChild(fontTag);
+  // Many sites (KTU, banks, government portals) block outside fonts with their security policy, so the
+  // @font-face above can fail there. Fonts added through the FontFace API from bytes are not blocked.
+  const FONT_FILES = [['Lexend', 'fonts/lexend.woff2', { weight: '300 700' }], ['Atkinson Hyperlegible', 'fonts/atkinson-400.woff2', { weight: '400' }],
+    ['Atkinson Hyperlegible', 'fonts/atkinson-700.woff2', { weight: '700' }], ['Comic Neue', 'fonts/comicneue-400.woff2', { weight: '400' }], ['Comic Neue', 'fonts/comicneue-700.woff2', { weight: '700' }]];
+  for (const [family, file, desc] of FONT_FILES) {
+    fetch(url(file)).then((r) => r.arrayBuffer()).then((buf) => new FontFace(family, buf, desc).load()).then((f) => document.fonts.add(f)).catch(() => {});
+  }
 
   // ---------- page fonts: dyslexia-friendly text on the whole site ----------
   const pageTag = document.createElement('style');
-  function applyPageMode() {
-    if (!S.pageMode) return pageTag.remove();
-    const sel = 'p,li,dd,dt,blockquote,figcaption,td,th,h1,h2,h3,h4,h5,h6,label,article,section>span';
-    pageTag.textContent = `${sel}{font-family:"${S.font}",Verdana,sans-serif!important;letter-spacing:${S.letter}em!important;word-spacing:.14em!important;line-height:1.8!important}
+  // Text on the whole site: font, size, letter and line spacing, and (optionally) Lumi's colours.
+  // Icons, code, pictures and form controls are left alone so the site keeps working.
+  const NOT_ICON = ':not(i):not(svg):not(svg *):not(code):not(pre):not(kbd):not(samp):not([class*="icon"]):not([class*="Icon"]):not([class*="fa-"]):not([class^="fa"]):not([class*="glyph"]):not([class*="material"]):not(.mi)';
+  const TEXT_TAGS = 'p,li,dd,dt,blockquote,figcaption,td,th,label,div,span,a,font,b,strong,em,small,u,section,article,main,legend,caption,address';
+  function textCss() {
+    const fam = `"${S.font}",Verdana,sans-serif`;
+    const all = TEXT_TAGS.split(',').map((x) => `body ${x}${NOT_ICON}`).join(',');
+    return `body{font-size:${S.size}px!important}
+${all}{font-family:${fam}!important;font-size:inherit!important;letter-spacing:${S.letter}em!important;word-spacing:.14em!important;line-height:${S.line}!important}
+body :is(h1,h2,h3,h4,h5,h6)${NOT_ICON}{font-family:${fam}!important;letter-spacing:${S.letter}em!important;line-height:1.3!important}
+body h1${NOT_ICON}{font-size:${Math.round(S.size * 1.7)}px!important}body h2${NOT_ICON}{font-size:${Math.round(S.size * 1.45)}px!important}
+body h3${NOT_ICON}{font-size:${Math.round(S.size * 1.25)}px!important}body :is(h4,h5,h6)${NOT_ICON}{font-size:${Math.round(S.size * 1.1)}px!important}
+body :is(input,textarea,select,button){font-family:${fam}!important;font-size:${Math.max(15, Math.round(S.size * 0.85))}px!important;letter-spacing:${S.letter}em!important}
 p,li,dd,blockquote{max-width:70ch}`;
+  }
+  function colorCss() {
+    const t = THEMES[S.theme] || THEMES[0];
+    return `html,body{background:${t.bg}!important;color:${t.ink}!important}
+body :is(${TEXT_TAGS},h1,h2,h3,h4,h5,h6,header,footer,nav,aside,table,tr,ul,ol,form,fieldset)${NOT_ICON}{background-color:transparent!important;color:${t.ink}!important;border-color:${t.ink}33!important}
+body a${NOT_ICON},body a${NOT_ICON} *{color:${S.theme === 4 ? '#B9A8FF' : '#3B2FB8'}!important;text-decoration:underline!important}
+body ::selection{background:${t.hl}!important}
+body :is(input,textarea,select){background:#fff!important;color:#1f1b2e!important}`;
+  }
+  function applyPageMode() {
+    if (!S.pageMode && !S.pageColors) return pageTag.remove();
+    pageTag.textContent = [S.pageMode ? textCss() : '', S.pageColors ? colorCss() : ''].join('\n');
     (document.head || document.documentElement).appendChild(pageTag);
   }
 
@@ -121,7 +149,7 @@ header{display:flex;align-items:center;gap:6px;padding:10px 10px 10px 12px;backg
 .chip[aria-pressed=true]{background:#7C5CFF;color:#fff;border-color:#7C5CFF}
 h2{font-size:22px;line-height:1.2;margin:2px 0 12px;font-family:var(--font)}
 h3{font-size:15px;margin:18px 0 8px}
-.read{font-family:var(--font);font-size:var(--size);line-height:1.85;letter-spacing:var(--letter);word-spacing:.14em}
+.read{font-family:var(--font);font-size:var(--size);line-height:var(--line,1.85);letter-spacing:var(--letter);word-spacing:.14em}
 .read p{margin:0 0 14px}
 .w.on{background:var(--hl);border-radius:4px;box-shadow:0 0 0 2px var(--hl)}
 .w.say{background:color-mix(in srgb,var(--hl) 45%,transparent)}
@@ -200,7 +228,7 @@ img.lg{width:28px;height:28px;border-radius:8px;display:block;flex:none;box-shad
 .ctop .btn{background:rgba(255,255,255,.16);border-color:transparent;color:#fff}
 .ctop .btn.main{background:#FFD66B;color:#1f1b2e}
 .cbody{flex:1;overflow:auto;padding:22px max(16px,4vw) 80px}
-.col{max-width:720px;margin:0 auto;font-family:var(--font);font-size:var(--size);letter-spacing:var(--letter);word-spacing:.12em;line-height:1.8}
+.col{max-width:720px;margin:0 auto;font-family:var(--font);font-size:var(--size);letter-spacing:var(--letter);word-spacing:.12em;line-height:var(--line,1.8)}
 .col h1,.col h2,.col h3{font-family:var(--font);line-height:1.25;margin:26px 0 10px}
 .col h1{font-size:1.6em}.col h2{font-size:1.35em}.col h3{font-size:1.15em}
 .col p{margin:0 0 14px}
@@ -407,6 +435,7 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
       box.style.setProperty('--font', `"${S.font}",Lexend,Verdana,sans-serif`);
       box.style.setProperty('--size', `${S.size}px`);
       box.style.setProperty('--letter', `${S.letter}em`);
+      box.style.setProperty('--line', String(S.line));
     }
     applyPageMode();
     applyCalm();
@@ -835,7 +864,7 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 [data-lumi-easy=on]::marker{font-size:var(--lumi-fs)}
 [data-lumi-easy=on]>:not([data-lumi-text]){display:none!important}
 [data-lumi-easy=off]>[data-lumi-text]{display:none!important}
-[data-lumi-text]{display:block;box-sizing:border-box;font-family:"${S.font}",Verdana,sans-serif!important;letter-spacing:${S.letter}em!important;word-spacing:.12em!important;line-height:1.75!important;cursor:pointer;border-radius:6px;box-shadow:-4px 0 0 rgba(124,92,255,.55);padding:2px 4px 2px 10px;margin:2px 0}
+[data-lumi-text]{display:block;box-sizing:border-box;font-family:"${S.font}",Verdana,sans-serif!important;letter-spacing:${S.letter}em!important;word-spacing:.12em!important;line-height:${S.line}!important;font-size:${S.size}px!important;cursor:pointer;border-radius:6px;box-shadow:-4px 0 0 rgba(124,92,255,.55);padding:2px 4px 2px 10px;margin:2px 0}
 [data-lumi-text]:hover{background:rgba(124,92,255,.07)}
 [data-lumi-wait]{opacity:.45!important}
 .lumi-w.on{background:#FFD66B!important;color:#1f1b2e!important;border-radius:3px}
@@ -1138,9 +1167,11 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
       el('h3', { text: 'Font' }), fonts,
       ...range('size', 'Text size', 14, 30, 1, 'size', (v) => `${v}px`),
       ...range('letter', 'Letter spacing', 0, 0.2, 0.01, 'letter', (v) => `${Math.round(v * 100)}`),
+      ...range('line', 'Line spacing', 1.2, 2.6, 0.1, 'line', (v) => `${(+v).toFixed(1)}×`),
       ...range('rate', 'Reading speed', 0.6, 1.4, 0.1, 'rate', (v) => `${(+v).toFixed(1)}×`),
       el('h3', { text: 'Every website' }),
-      check('pageMode', 'pageMode', 'Use my font and spacing on web pages'),
+      check('pageMode', 'pageMode', 'Use my font, text size and spacing on web pages'),
+      check('pageColors', 'pageColors', 'Use my colours on web pages'),
       check('calm', 'calm', 'Stop moving things (scrolling news, slideshows, GIFs)'),
       el('h3', { text: 'Reminders' }),
       check('remindVoice', 'remindVoice', 'Read reminders aloud'),

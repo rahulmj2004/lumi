@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Lumi – easy reading",
   "short_name": "Lumi",
-  "version": "1.5.6",
+  "version": "1.5.7",
   "description": "A reading helper for dyslexia and cognitive disabilities: explain any page, clean view, simplify text and PDF notices, and read aloud word by word.",
   "icons": {
     "16": "icons/icon16.png",
