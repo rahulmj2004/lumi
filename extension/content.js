@@ -250,6 +250,11 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 .fb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ftip{position:fixed;display:none;width:min(340px,calc(100vw - 16px));background:#FFFDF7;color:#1f1b2e;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 2px #2F6FED;font:15px/1.4 Lexend,system-ui,sans-serif;z-index:6}
 .ftip.open{display:block}
+.grab{cursor:grab;touch-action:none;user-select:none}
+.grab:active{cursor:grabbing}
+.grip{font-size:15px;opacity:.75;letter-spacing:-2px;padding:0 2px 0 0;line-height:1}
+.fgrip{display:flex;align-items:center;justify-content:center;gap:6px;padding:5px 10px;border-radius:16px 16px 0 0;background:#2F6FED;color:#fff;font-size:12px;font-weight:600}
+.dragging{transition:none!important;opacity:.96}
 .ftip .field{background:none}
 /* reminder alert (also for people who can't hear it) */
 .flash{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,18,40,.55);z-index:7;font:18px/1.4 Lexend,system-ui,sans-serif}
@@ -276,7 +281,8 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
   <div class="cbody"><div class="col" id="cCol"></div></div>
 </section>
 <section class="panel" id="panel" role="dialog" aria-label="Lumi">
-  <header>
+  <header class="grab" id="panelHead" title="Drag to move Lumi">
+    <span class="grip" aria-hidden="true">⠿</span>
     <button class="logo" id="homeBtn" title="Lumi home"><img class="lg" src="${LOGO}" alt="">Lumi</button>
     <button class="ib" id="explainBtn" title="What's on this page?" aria-label="What's on this page?">?</button>
     <button class="ib" id="cleanBtn" title="Clean view" aria-label="Clean view">▤</button>
@@ -321,6 +327,73 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
     for (const c of [].concat(kids)) if (c != null && c !== false) n.append(c);
     return n;
   };
+
+  // ---------- move Lumi's boxes by dragging, so they never cover what you are reading ----------
+  function makeDraggable(box, handle, key, keepHeight) {
+    handle.classList.add('grab');
+    let sx = 0, sy = 0, ox = 0, oy = 0, down = false, moved = false, fullH = 0;
+    const place = (l, t) => {
+      const w = box.offsetWidth;
+      box.style.left = `${Math.round(Math.max(8 - w + 120, Math.min(innerWidth - 120, l)))}px`;
+      const top = Math.round(Math.max(4, Math.min(innerHeight - 56, t)));
+      box.style.top = `${top}px`;
+      if (keepHeight) box.style.height = `${Math.max(180, Math.min(fullH, innerHeight - top - 8))}px`; // shrink to stay on screen
+    };
+    const free = () => {
+      const r = box.getBoundingClientRect();
+      if (keepHeight) { fullH = Math.max(fullH, innerHeight - 24); box.style.height = `${r.height}px`; }
+      Object.assign(box.style, { right: 'auto', bottom: 'auto', transform: 'none' });
+      return r;
+    };
+    handle.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      const r = box.getBoundingClientRect();
+      sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top; down = true; moved = false;
+    });
+    addEventListener('pointermove', (e) => {
+      if (!down) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      if (!moved) {
+        if (Math.hypot(dx, dy) < 6) return;
+        moved = true; free(); box.classList.add('dragging');
+        try { handle.setPointerCapture(e.pointerId); } catch {}
+      }
+      e.preventDefault();
+      place(ox + dx, oy + dy);
+    }, true);
+    const end = () => {
+      if (!down) return;
+      down = false; box.classList.remove('dragging');
+      if (!moved) return;
+      box.dataset.moved = '1';
+      if (key) chrome.storage.local.set({ [key]: { l: parseInt(box.style.left), t: parseInt(box.style.top), h: keepHeight ? parseInt(box.style.height) : 0 } });
+      setTimeout(() => { moved = false; }, 0);
+    };
+    addEventListener('pointerup', end, true);
+    addEventListener('pointercancel', end, true);
+    handle.addEventListener('click', (e) => { if (moved) { e.stopPropagation(); e.preventDefault(); } }, true);
+    handle.addEventListener('dblclick', (e) => { // double-click the grip to put it back where it started
+      if (e.target.closest('button') && e.target !== handle) return;
+      ['left', 'top', 'right', 'bottom', 'height', 'transform'].forEach((k) => box.style.removeProperty(k));
+      delete box.dataset.moved;
+      if (key) chrome.storage.local.remove(key);
+    });
+    if (key) chrome.storage.local.get(key, (r) => {
+      const p = r?.[key];
+      if (!p) return;
+      Object.assign(box.style, { right: 'auto', bottom: 'auto', transform: 'none' });
+      const top = Math.max(4, Math.min(innerHeight - 56, p.t));
+      if (keepHeight && p.h) box.style.height = `${Math.min(p.h, innerHeight - top - 8)}px`;
+      box.style.top = `${top}px`;
+      box.style.left = `${Math.max(8 - 300, Math.min(innerWidth - 120, p.l))}px`;
+      box.dataset.moved = '1';
+    });
+  }
+  makeDraggable(panel, $('panelHead'), 'lumiPanelPos', true);
+  makeDraggable(pill, pill, 'lumiPillPos');
+  makeDraggable($('focusBar'), $('focusBar'), 'lumiFocusPos');
+  const formGrip = el('div', { class: 'fgrip', title: 'Drag to move' }, [el('span', { class: 'grip', text: '⠿' }), el('span', { text: 'Drag to move' })]);
+  makeDraggable($('formTip'), formGrip);
 
   function applyLook() {
     const t = THEMES[S.theme] || THEMES[0];
@@ -1386,9 +1459,10 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
     const f = form.fields.find((x) => x.el === e.target || x.group?.includes(e.target));
     const ft = $('formTip');
     if (!f) return ft.classList.remove('open');
-    ft.replaceChildren(fieldCard(f, true));
+    ft.replaceChildren(formGrip, fieldCard(f, true));
     const r = e.target.getBoundingClientRect();
     ft.classList.add('open');
+    if (ft.dataset.moved) return; // the person moved it: leave it where they put it
     const below = r.bottom + 10 + ft.offsetHeight < innerHeight;
     ft.style.top = `${below ? r.bottom + 10 : Math.max(8, r.top - ft.offsetHeight - 10)}px`;
     ft.style.left = `${Math.max(8, Math.min(innerWidth - ft.offsetWidth - 8, r.left))}px`;
