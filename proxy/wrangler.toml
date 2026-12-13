@@ -1,0 +1,25 @@
+name = "lumi-proxy"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Free per-device limit: 40 AI requests per minute per install.
+[[ratelimits]]
+name = "PER_DEVICE"
+namespace_id = "1001"
+simple = { limit = 40, period = 60 }
+
+[vars]
+GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_VISION_MODEL = "meta-llama/llama-4-scout-17b-16e-instruct"
+GEMINI_MODEL = "gemini-2.5-flash"
+GEMINI_TTS_MODEL = "gemini-3.8-flash-tts"
+GEMINI_TTS_VOICE = "Kore"
+ELEVEN_MODEL = "eleven_v3"
+# "Manikandan - Calm Customer Care" (Malayalam). Change to any voice id in your ElevenLabs account.
+ELEVEN_VOICE = "ZDJM0nlhLoAeknyir3H0"
+ELEVEN_VOICE_ML = "ZDJM0nlhLoAeknyir3H0"
+
+# Secrets (never in this file). Set them once with:
+#   npx wrangler secret put GROQ_API_KEY
+#   npx wrangler secret put GEMINI_API_KEY   (optional fallback + image reading)
+#   npx wrangler secret put APP_TOKEN        (optional shared token the app and extension send)

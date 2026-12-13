@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lumi for Android</title>
+<meta name="claude:search" content="Download page for Lumi, a reading helper for people with dyslexia, as an Android app and a Chrome extension. It shows a phone with a floating bubble that simplifies text, reads it aloud with word highlighting and scans text in images. Visitors download the APK or the extension and follow install steps. A product landing page in violet and cream.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fffdf7,#16131f);--ink:light-dark(#1f1b2e,#f1ecff);--soft:light-dark(#5b5570,#b9b1d4);
+--vi:#7c5cff;--vi2:light-dark(#5b3fe0,#a996ff);--hl:#ffd66b;--panel:light-dark(#ffffff,#211c30);--line:light-dark(#ebe5d6,#342d48);
+--cream:light-dark(#fff3d6,#2a2338)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Lexend,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+.band{padding-block:clamp(40px,6vw,88px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1,h2,h3{line-height:1.08;margin:0}
+h2{font-size:clamp(28px,4vw,42px);font-weight:700;margin-bottom:12px}
+h3{font-size:19px;font-weight:600;margin-bottom:6px}
+p{margin:0 0 12px}
+.lead{font-size:clamp(17px,2vw,19px);color:var(--soft);max-width:60ch}
+
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:var(--vi);color:#fff}
+nav .in{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
+.logo{font-weight:800;font-size:22px;text-decoration:none;display:flex;align-items:center;gap:8px}
+.logo b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#fff;color:var(--vi);font-size:18px}
+nav .links{display:flex;gap:18px;margin-left:auto;flex-wrap:wrap}
+nav .links a{text-decoration:none;opacity:.9;font-size:15px}
+nav .links a:hover{opacity:1;text-decoration:underline}
+
+/* hero */
+.hero{background:var(--vi);color:#fff;padding-top:clamp(24px,4vw,56px);padding-bottom:0;overflow:hidden}
+.hero .in{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(38px,5.4vw,60px);font-weight:800;margin-bottom:18px}
+.hero .lead{color:#ece6ff}
+.hero .copy{padding-bottom:clamp(40px,6vw,88px)}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:56px;padding:12px 26px;border-radius:999px;font:600 18px Lexend,sans-serif;text-decoration:none;border:0;cursor:pointer}
+.btn.main{background:var(--hl);color:#1f1b2e;box-shadow:0 6px 0 #c99d2c}
+.btn.main:hover{transform:translateY(-1px)}
+.btn.main:active{transform:translateY(4px);box-shadow:0 2px 0 #c99d2c}
+.btn:focus-visible,a:focus-visible,button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.btn svg{width:22px;height:22px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14px;color:#ddd4ff}
+.ghost{color:#fff;margin-left:14px;font-size:16px}
+
+/* phone */
+.stage{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:440px}
+.phone{width:min(300px,78vw);aspect-ratio:9/18;background:#16131f;border-radius:38px 38px 0 0;padding:12px 12px 0;box-shadow:0 0 0 2px #3a3150 inset,-18px 0 0 -6px rgba(0,0,0,.12);position:relative}
+.screen{height:100%;border-radius:28px 28px 0 0;background:#fff8e7;color:#2b2622;overflow:hidden;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:space-between;padding:10px 18px 4px;font-size:11px;color:#6d6458}
+.top{display:flex;align-items:center;gap:8px;padding:6px 16px 10px;border-bottom:1px solid #efe3c6;font-size:13px;font-weight:600}
+.top i{width:22px;height:22px;border-radius:50%;background:var(--vi);color:#fff;display:grid;place-items:center;font-style:normal;font-size:12px}
+.read{padding:14px 18px;font-size:17px;line-height:1.85;letter-spacing:.03em;word-spacing:.12em}
+.read mark{background:#ffd66b;color:inherit;border-radius:4px;padding:0 2px}
+.read .w{display:inline}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 18px}
+.chips span{font-size:11px;padding:5px 10px;border-radius:99px;background:#efe6ff;color:#4a32b8;font-weight:500}
+.ctrl{margin-top:auto;display:flex;justify-content:space-around;padding:12px 10px 18px;background:#fff;border-top:1px solid #efe3c6}
+.ctrl span{display:grid;justify-items:center;gap:3px;font-size:10px;color:#6d6458}
+.ctrl b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#f3eefe;color:var(--vi);font-size:16px}
+.ctrl span:nth-child(2) b{background:var(--vi);color:#fff}
+.bubble{position:absolute;right:calc(50% - min(150px,39vw) - 26px);top:120px;width:62px;height:62px;border-radius:50%;background:var(--hl);color:#1f1b2e;display:grid;place-items:center;font-size:28px;font-weight:800;box-shadow:0 8px 0 #c99d2c,0 0 0 8px rgba(255,214,107,.25)}
+.tag{position:absolute;background:#fff;color:#1f1b2e;font-size:13px;font-weight:500;padding:7px 12px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap}
+.tag.a{right:calc(50% - min(150px,39vw) - 40px);top:66px}
+.tag.b{left:calc(50% - min(150px,39vw) - 34px);top:250px}
+@media(prefers-reduced-motion:no-preference){.bubble{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}}
+
+/* ways */
+.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px;margin-top:28px}
+.way{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px}
+.way .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:var(--cream);margin-bottom:14px}
+.way .ic svg{width:26px;height:26px;stroke:var(--vi2);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.way p{color:var(--soft);margin:0}
+.where{font-size:13px;font-weight:600;color:var(--vi2);margin-bottom:4px}
+
+/* features */
+.feat{background:var(--cream)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:28px}
+.flist{display:grid;gap:18px}
+.f{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px}
+.f .ic{width:44px;height:44px;border-radius:50%;background:var(--vi);display:grid;place-items:center}
+.f .ic svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f p{color:var(--soft);margin:0}
+.themes{background:var(--panel);border-radius:22px;padding:22px;border:1px solid var(--line)}
+.themes h3{margin-bottom:14px}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.sw button{height:54px;border-radius:14px;border:2px solid transparent;cursor:pointer;font:500 12px Lexend,sans-serif;padding:0}
+.sw button[aria-pressed=true]{border-color:var(--vi);box-shadow:0 0 0 3px rgba(124,92,255,.25)}
+.fonts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.fonts button{min-height:44px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:14px}
+.fonts button[aria-pressed=true]{background:var(--vi);color:#fff;border-color:var(--vi)}
+.sample{border-radius:16px;padding:18px 20px;font-size:19px;line-height:1.85;letter-spacing:.03em;word-spacing:.14em;transition:background .2s,color .2s}
+.sample mark{border-radius:4px;padding:0 2px;color:inherit}
+.small{font-size:13px;color:var(--soft);margin-top:10px}
+
+/* install */
+.steps{list-style:none;padding:0;margin:28px 0 0;display:grid;gap:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:56px minmax(0,1fr);gap:18px;padding:20px 0;border-top:1px solid var(--line);counter-increment:s}
+.steps li::before{content:counter(s);width:48px;height:48px;border-radius:50%;background:var(--hl);color:#1f1b2e;display:grid;place-items:center;font-weight:700;font-size:20px}
+.steps p{color:var(--soft);margin:0}
+.path{display:inline-block;background:var(--cream);border-radius:8px;padding:1px 8px;font-size:14px;color:var(--ink)}
+.two{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:22px;align-self:start}
+.note h3{margin-bottom:10px}
+.note ul{margin:0;padding-left:18px;color:var(--soft)}
+.note li{margin-bottom:8px}
+
+/* chrome */
+.chrome{background:var(--cream)}
+.ticks{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px}
+.ticks li{padding-left:34px;position:relative}
+.ticks li::before{content:"✦";position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:50%;background:var(--vi);color:var(--hl);display:grid;place-items:center;font-size:12px}
+.mini{margin:0;padding-left:20px;color:var(--soft);display:grid;gap:10px}
+.mini b{color:var(--ink)}
+
+/* cta */
+.cta{background:#1f1b2e;color:#fff;text-align:center}
+.cta h2{color:#fff}
+.cta .lead{color:#c9c1e6;margin:0 auto 26px}
+footer{background:#1f1b2e;color:#a59dc2;font-size:14px;border-top:1px solid #2f2944}
+footer .in{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between}
+
+@media(max-width:820px){
+ .hero .in,.fgrid,.two{grid-template-columns:minmax(0,1fr)}
+ .hero .copy{padding-bottom:8px}
+ .stage{min-height:400px}
+ nav .links{display:none}
+}
+@media(max-width:420px){.tag{display:none}.bubble{right:6px}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+ <div class="in">
+  <a class="logo" href="#top"><b>✦</b>Lumi</a>
+  <div class="links">
+   <a href="#how">How it works</a>
+   <a href="#features">Features</a>
+   <a href="#install">Install</a>
+   <a href="#chrome">Chrome</a>
+  </div>
+ </div>
+</nav>
+
+<header class="band hero" id="top">
+ <div class="in">
+  <div class="copy">
+   <h1>Easy reading, in every app on your phone</h1>
+   <p class="lead">Lumi is a reading helper for people with dyslexia. Tap the floating ✦ bubble to make any text simpler, hear it read aloud word by word, and ask questions about it.</p>
+   <p style="margin-top:28px">
+    <a class="btn main dl" href="lumi-1.1.0-arm64.apk">
+     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>
+     Download for Android
+    </a>
+    <a class="ghost" href="#install">How to install</a>
+   </p>
+   <div class="meta"><span>Version 1.1.0</span><span>APK, about <span class="size">39 MB</span></span><span>Free</span></div>
+  </div>
+
+  <div class="stage" aria-label="Lumi on a phone: the bubble floats over the screen and the reader shows simplified text with the spoken word highlighted">
+   <span class="tag a">Tap to simplify</span>
+   <div class="bubble" aria-hidden="true">✦</div>
+   <span class="tag b">Read aloud</span>
+   <div class="phone">
+    <div class="screen">
+     <div class="bar"><span>9:41</span><span>● ● ▮</span></div>
+     <div class="top"><i>✦</i>Made easy · from Chrome</div>
+     <div class="read" id="phoneText"></div>
+     <div class="chips"><span>photosynthesis</span><span>energy</span><span>sunlight</span></div>
+     <div class="ctrl">
+      <span><b>A</b>Text</span>
+      <span><b>▶</b>Listen</span>
+      <span><b>?</b>Ask</span>
+      <span><b>♡</b>Save</span>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+
+<section class="band" id="how">
+ <div class="in">
+  <h2>Four ways to open Lumi</h2>
+  <p class="lead">Lumi stays out of the way until you need it. Then it's one tap from wherever you are reading.</p>
+  <div class="ways" id="ways"></div>
+ </div>
+</section>
+
+<section class="band feat" id="features">
+ <div class="in">
+  <h2>Built for how dyslexic readers read</h2>
+  <p class="lead">Every reading comes back in a calm view you set up once: your font, your spacing, your colours.</p>
+  <div class="fgrid">
+   <div class="flist" id="flist"></div>
+   <div class="themes">
+    <h3>Try the reading view</h3>
+    <div class="sw" id="sw" role="group" aria-label="Colour theme"></div>
+    <div class="fonts" id="fonts" role="group" aria-label="Font"></div>
+    <div class="sample" id="sample"></div>
+    <p class="small">The same themes and fonts are in the app's settings.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="install">
+ <div class="in two">
+  <div>
+   <h2>Install in a few minutes</h2>
+   <p class="lead">Lumi isn't on the Play Store yet, so you install it from this page.</p>
+   <ol class="steps" id="steps"></ol>
+  </div>
+  <aside class="note">
+   <h3>Good to know</h3>
+   <ul>
+    <li>Lumi uses an Android accessibility service so the bubble can read the text on screen. It does not need "draw over other apps".</li>
+    <li>Text you simplify is sent to the AI service you choose in Settings. Screen scanning and the offline voice run on the phone.</li>
+    <li>Scanning text inside images and PDFs needs Android 11 or newer.</li>
+    <li>This build is for 64-bit phones, which covers almost every phone from the last several years.</li>
+   </ul>
+  </aside>
+ </div>
+</section>
+
+<section class="band chrome" id="chrome">
+ <div class="in two">
+  <div>
+   <h2>Lumi for Chrome</h2>
+   <p class="lead">For busy websites like university and government portals. Lumi helps people with dyslexia, ADHD, memory or learning difficulties find what they need and understand it.</p>
+   <ul class="ticks">
+    <li><b>Calm answer first:</b> "Do I need to do anything? Yes, 2 things, 5 days left", then picture steps</li>
+    <li><b>Remember for me:</b> one tap turns deadlines into reminders that pop up, speak and flash the screen. Select anything on any website → "Remind me about this"</li>
+    <li><b>Show as pictures:</b> hard text becomes a short picture story, one icon and a few words per card</li>
+    <li><b>Numbers made real:</b> tap ₹1,250 to see the notes, 75% as "3 out of every 4", a date as "5 days left"</li>
+    <li><b>Focus mode and reading ruler:</b> one part of the page at a time, everything else dimmed</li>
+    <li><b>Form buddy:</b> every box on a form explained, and you can say your answer instead of typing</li>
+    <li><b>Say it straight:</b> vague words like "shortly" explained, or Lumi says the notice doesn't give a date</li>
+    <li><b>Malayalam, Hindi, Tamil:</b> Lumi explains pages and notices in your own language and reads them aloud</li>
+    <li><b>Easy page:</b> the hard text on any website turns into easy words, right where it was. Tap a paragraph to hear it</li>
+    <li><b>What's on this page?</b> What a busy site is for, and big buttons for what you came to do</li>
+    <li><b>Clean view:</b> just the words and links, in one calm column</li>
+    <li><b>Notices made easy:</b> a downloaded PDF becomes what it is, who it's for, and what to do by when</li>
+    <li><b>Stop moving things:</b> scrolling news, slideshows and GIFs stand still</li>
+    <li>Simplify any text, read it aloud word by word, ask questions, and use your own font and colours</li>
+   </ul>
+   <p style="margin-top:22px"><a class="btn main" href="lumi-chrome-extension.zip">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>
+    Download Chrome extension</a></p>
+   <p class="small">Works in Chrome, Edge and Brave on a computer. About 650 KB.</p>
+  </div>
+  <aside class="note">
+   <h3>Add it to Chrome</h3>
+   <ol class="mini">
+    <li>Unzip <b>lumi-chrome-extension.zip</b>.</li>
+    <li>Open <span class="path">chrome://extensions</span> and switch on <b>Developer mode</b> (top right).</li>
+    <li>Click <b>Load unpacked</b> and choose the unzipped folder.</li>
+    <li>Pin ✦ Lumi from the puzzle-piece menu. Select text on any page, or press <b>Alt+L</b>.</li>
+   </ol>
+  </aside>
+ </div>
+</section>
+
+<section class="band cta">
+ <div class="in">
+  <h2>Start reading with less effort</h2>
+  <p class="lead">One download, one switch in Settings, and the bubble is there in every app. On a computer, add the <a href="#chrome">Chrome extension</a>.</p>
+  <a class="btn main dl" href="lumi-1.1.0-arm64.apk">
+   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 5-5m-5 5-5-5M4 19h16"/></svg>
+   Download Lumi APK
+  </a>
+ </div>
+</section>
+
+<footer class="band" style="padding-block:24px">
+ <div class="in">
+  <span>✦ Lumi, a reading helper for dyslexia</span>
+  <span>Made with Flutter and Kotlin</span>
+ </div>
+</footer>
+
+<script>
+{
+const icon=p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const I={
+ bubble:'<circle cx="12" cy="12" r="8"/><path d="M12 8v8M8 12h8"/>',
+ scan:'<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M7 12h10"/>',
+ select:'<path d="M5 6h14M5 12h9M5 18h6"/><path d="m15 15 5 5M15 15v4M15 15h4"/>',
+ cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
+ wand:'<path d="m4 20 11-11M14 4l1 2 2 1-2 1-1 2-1-2-2-1 2-1zM19 11l.6 1.4L21 13l-1.4.6L19 15l-.6-1.4L17 13l1.4-.6z"/>',
+ sound:'<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/>',
+ ask:'<path d="M4 5h16v11H9l-5 4z"/><path d="M10 9a2 2 0 1 1 2 2v1M12 14h.01"/>',
+ book:'<path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/>',
+ text:'<path d="M5 6V4h14v2M12 4v16M9 20h6"/>'
+};
+
+document.getElementById('ways').innerHTML=[
+ ['bubble','Any app','Tap the ✦ bubble','Simplify the text you selected, or everything on the screen.'],
+ ['scan','Images and scanned PDFs','Bubble → Scan screen','Lumi reads the words inside pictures and turns them into text it can simplify.'],
+ ['select','Chrome, PDFs, messages','Select text → Simplify with Lumi','Lumi appears in the normal copy and paste menu.'],
+ ['cam','Paper and signs','Home → Camera','Point at a letter, a sign or a textbook page.']
+].map(([i,w,h,p])=>`<div class="way"><div class="ic">${icon(I[i])}</div><div class="where">${w}</div><h3>${h}</h3><p>${p}</p></div>`).join('');
+
+document.getElementById('flist').innerHTML=[
+ ['wand','Simpler words, same meaning','Choose Very simple, Simple or Standard. Hard words are explained in small chips under the text.'],
+ ['sound','Read aloud, word by word','Each word lights up as it is spoken, so your eyes and ears stay together. Works offline with the phone voice.'],
+ ['ask','Ask about what you read','Not sure what it means? Ask a question and get a short, plain answer.'],
+ ['text','Fonts made for reading','Lexend, Atkinson Hyperlegible or Comic Neue, with extra space between letters, words and lines.'],
+ ['book','Your reading library','Save a reading to come back to it later.'],
+ ['book','Notices: the calm answer first','"Do I need to do anything? Yes, 5 days left", then each step as a picture card. Tap "Tell me more" for the details.'],
+ ['sound','Remember for me','Select text in any app → <b>Remind me (Lumi)</b>. Lumi finds what and when, and reminds you the day before and on the day: it vibrates and reads it aloud.'],
+ ['wand','Show as pictures','Select hard text → <b>Show as pictures (Lumi)</b>: a few cards, each one big icon and a few words.'],
+ ['text','Numbers made real and focus mode','Tap ₹1,250 to see the notes, 75% as "3 out of every 4", a date as "5 days left". Read one part at a time with Focus.']
+].map(([i,h,p])=>`<div class="f"><div class="ic">${icon(I[i])}</div><div><h3>${h}</h3><p>${p}</p></div></div>`).join('');
+
+document.getElementById('steps').innerHTML=[
+ ['Download the APK','Tap the yellow button on your Android phone. If Chrome warns about the file, tap <b>Download anyway</b>.'],
+ ['Open it and install','Open the file from your notifications. Android may ask you to allow installs from Chrome: <span class="path">Settings → Allow from this source</span>.'],
+ ['Allow restricted settings (Android 13+)','Apps installed this way need one extra step: <span class="path">App info → ⋮ → Allow restricted settings</span>.'],
+ ['Turn on the bubble','Open Lumi and tap <b>Turn on</b>, then <span class="path">Accessibility → Lumi reading bubble → On</span>.'],
+ ['Add an AI key','In Lumi\'s Settings tab, paste a free Groq or Gemini API key. This lets Lumi simplify text and answer questions.']
+].map(([h,p])=>`<li><div><h3>${h}</h3><p>${p}</p></div></li>`).join('');
+
+/* phone: word-by-word highlight */
+const said='Plants make their own food. They use sunlight, water and air. This is called photosynthesis.'.split(' ');
+const pt=document.getElementById('phoneText');
+pt.innerHTML=said.map(w=>`<span class="w">${w}</span>`).join(' ');
+const ws=pt.querySelectorAll('.w');
+const mark=i=>ws.forEach((w,j)=>w.innerHTML=j===i?`<mark>${said[j]}</mark>`:said[j]);
+mark(5);
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let i=5;setInterval(()=>{i=(i+1)%said.length;mark(i)},650)}
+
+/* reading view demo */
+const themes=[['Cream','#FFF8E7','#2B2622','#FFD66B'],['Mint','#E9F7F1','#1E2B26','#A8E6CF'],['Sky','#E8F1FB','#1C2433','#B9D8FF'],['Peach','#FDEDE4','#2E221D','#FFC4A3'],['Night','#1E1C26','#EDE7D9','#6B5BD6']];
+const fonts=[['Lexend','Lexend'],['Atkinson Hyperlegible','Atkinson Hyperlegible'],['Comic Neue','Comic Neue']];
+let t=0,f=0;
+const sw=document.getElementById('sw'),fo=document.getElementById('fonts'),sa=document.getElementById('sample');
+sw.innerHTML=themes.map(([n,b,i],k)=>`<button id="th-${k}" data-k="${k}" style="background:${b};color:${i}" aria-pressed="${k===t}">${n}</button>`).join('');
+fo.innerHTML=fonts.map(([n],k)=>`<button id="fo-${k}" data-k="${k}" aria-pressed="${k===f}">${n}</button>`).join('');
+const draw=()=>{const [,b,i,h]=themes[t];sa.style.background=b;sa.style.color=i;sa.style.fontFamily=`"${fonts[f][1]}",Lexend,sans-serif`;
+ sa.innerHTML=`Your bill is due on <mark style="background:${h}">Friday</mark>. You can pay it online or at the post office.`;
+ sw.querySelectorAll('button').forEach((x,k)=>x.setAttribute('aria-pressed',k===t));fo.querySelectorAll('button').forEach((x,k)=>x.setAttribute('aria-pressed',k===f))};
+sw.addEventListener('click',e=>{const b=e.target.closest('button');if(b){t=+b.dataset.k;draw()}});
+fo.addEventListener('click',e=>{const b=e.target.closest('button');if(b){f=+b.dataset.k;draw()}});
+draw();
+}
+</script>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Comic+Neue:wght@400;700&display=swap" rel="stylesheet">
+</body>
+</html>

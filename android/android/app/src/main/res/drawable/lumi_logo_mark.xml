@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lumi logo (hand + orange spark), cropped tight, for the floating bubble. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="340" android:viewportHeight="340">
+    <group android:translateX="-50" android:translateY="-52">
+        <path android:fillColor="#F28C28"
+            android:pathData="M226,95 C229,133 241,145 279,148 C241,151 229,163 226,201 C223,163 211,151 173,148 C211,145 223,133 226,95 Z"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="18" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M117,260 C146,254 170,255 191,263 L238,276 C262,283 260,309 236,306 L191,301"/>
+        <path android:strokeColor="#FFFFFF" android:strokeWidth="18" android:strokeLineCap="round" android:strokeLineJoin="round"
+            android:pathData="M117,331 L212,331 C238,331 252,325 266,317 L344,269 C364,256 354,231 333,242 L264,279"/>
+        <path android:fillColor="#FFFFFF"
+            android:pathData="M83,249 L111,249 Q118,249 118,256 L118,343 Q118,350 111,350 L83,350 Q76,350 76,343 L76,256 Q76,249 83,249 Z"/>
+    </group>
+</vector>

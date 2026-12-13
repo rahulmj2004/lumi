@@ -1,0 +1,9 @@
+.DS_Store
+.dev.vars
+.env
+node_modules/
+.wrangler/
+local.properties
+*.jks
+*.keystore
+key.properties

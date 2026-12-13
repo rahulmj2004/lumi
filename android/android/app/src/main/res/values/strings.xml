@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lumi_accessibility_description">Shows the floating Lumi bubble over any app. Tap it to simplify or read aloud the text you selected, or to scan the screen. Lumi only reads the screen when you tap the bubble.</string>
+</resources>

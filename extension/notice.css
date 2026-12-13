@@ -1,0 +1,100 @@
+@font-face{font-family:"Lexend";src:url(fonts/lexend.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(fonts/atkinson-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(fonts/atkinson-700.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Comic Neue";src:url(fonts/comicneue-400.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Comic Neue";src:url(fonts/comicneue-700.woff2) format("woff2");font-weight:700}
+:root{--bg:#FFF8E7;--ink:#2B2622;--hl:#FFD66B;--font:Lexend,Verdana,sans-serif;--size:19px;--letter:.04em;--vi:#7C5CFF}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif}
+body.embed header{display:none}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px max(16px,5vw);background:var(--vi);color:#fff}
+.logo{font-weight:700;font-size:18px;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo img{width:30px;height:30px;border-radius:8px;display:block;box-shadow:0 0 0 2px rgba(255,255,255,.85)}
+main{max-width:760px;margin:0 auto;padding:20px max(16px,4vw) 60px}
+body.embed main{padding:14px 16px 40px}
+h1{font-size:clamp(24px,4vw,32px);line-height:1.15;margin:4px 0 12px;font-family:var(--font)}
+h2{font-size:16px;margin:22px 0 8px}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--vi);outline-offset:2px}
+.levels{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid rgba(128,128,128,.35);background:rgba(128,128,128,.1);color:inherit;border-radius:999px;padding:6px 13px;font-size:13px}
+header .chip{border-color:rgba(255,255,255,.4);background:rgba(255,255,255,.15);color:#fff}
+.chip[aria-pressed=true]{background:var(--vi);color:#fff;border-color:var(--vi)}
+header .chip[aria-pressed=true]{background:#fff;color:var(--vi)}
+body.embed .levels.inline{margin-bottom:12px}
+.pick p{max-width:60ch}
+.drop{display:grid;place-items:center;gap:4px;margin-top:18px;padding:40px 20px;border:2px dashed rgba(124,92,255,.5);border-radius:20px;background:rgba(124,92,255,.06);cursor:pointer;text-align:center}
+.drop.over{background:rgba(124,92,255,.15)}
+.drop .big{font-size:20px;font-weight:600;color:var(--vi)}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.status{display:flex;align-items:center;gap:10px;font-size:17px;padding:20px 0}
+.dot{width:12px;height:12px;border-radius:50%;background:var(--vi);animation:p 1s infinite alternate}
+@keyframes p{to{opacity:.2;transform:scale(.6)}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.err{background:#FFE9E4;color:#8a2a14;border-radius:14px;padding:14px 16px;margin:12px 0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px;margin:8px 0 4px}
+.card{background:rgba(128,128,128,.12);border-radius:16px;padding:14px 16px}
+.card small{display:block;font-size:13px;font-weight:600;opacity:.7;margin-bottom:2px}
+.card p{margin:0;font-family:var(--font);font-size:calc(var(--size) - 1px);line-height:1.5}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.todo li{display:grid;grid-template-columns:30px minmax(0,1fr);gap:10px;align-items:start;background:rgba(124,92,255,.1);border-radius:14px;padding:12px 14px;font-family:var(--font);font-size:calc(var(--size) - 1px)}
+.todo li::before{content:"✓";width:30px;height:30px;border-radius:50%;background:var(--vi);color:#fff;display:grid;place-items:center;font-size:15px}
+.by{display:inline-block;margin-top:4px;background:var(--hl);color:#2B2622;border-radius:8px;padding:1px 8px;font-size:14px;font-weight:600}
+.dates{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.dates li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:12px;padding:8px 0;border-bottom:1px solid rgba(128,128,128,.25);font-size:15px}
+.dates b{font-variant-numeric:tabular-nums}
+.read{font-family:var(--font);font-size:var(--size);line-height:1.85;letter-spacing:var(--letter);word-spacing:.14em}
+.read p{margin:0 0 14px}
+.read .w.on,.w.on{background:var(--hl);border-radius:4px;box-shadow:0 0 0 2px var(--hl)}
+.w.say{background:color-mix(in srgb,var(--hl) 45%,transparent)}
+.levels .gap{width:10px}
+.terms{display:flex;flex-wrap:wrap;gap:6px}
+.term{border:0;background:#EFE6FF;color:#4a32b8;border-radius:999px;padding:6px 12px;font-size:13px}
+.meaning{font-size:15px;background:rgba(124,92,255,.1);border-radius:12px;padding:10px 12px;margin:8px 0 0}
+.bar{position:sticky;bottom:0;display:flex;flex-wrap:wrap;gap:8px;padding:12px 0;margin-top:20px;background:var(--bg);border-top:1px solid rgba(128,128,128,.25)}
+.btn{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid rgba(124,92,255,.35);background:rgba(124,92,255,.1);color:inherit;font-size:15px;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.btn.main{background:var(--vi);color:#fff;border-color:var(--vi)}
+.ask{display:flex;gap:8px;margin-top:10px}
+.ask input{flex:1;min-height:44px;border:1px solid rgba(128,128,128,.4);border-radius:12px;padding:0 12px;font:16px Lexend,sans-serif;background:rgba(255,255,255,.7);color:#1f1b2e}
+.qa{display:grid;gap:8px;margin-top:10px}
+.q{font-weight:600;font-size:14px;opacity:.75}
+.a{font-family:var(--font);font-size:calc(var(--size) - 2px);background:rgba(128,128,128,.12);border-radius:12px;padding:10px 12px}
+.muted{opacity:.7;font-size:14px}
+
+/* ---- calm answer first ---- */
+.calm{display:flex;gap:16px;align-items:flex-start;padding:18px 20px;border-radius:20px;margin:10px 0 8px;background:color-mix(in srgb,#2F6FED 10%,var(--bg));border:2px solid color-mix(in srgb,#2F6FED 30%,transparent)}
+.calm.none{background:color-mix(in srgb,#3BB273 12%,var(--bg));border-color:color-mix(in srgb,#3BB273 35%,transparent)}
+.calm-icon{font-size:40px;line-height:1}
+.calm-text{font-size:1.2em;font-weight:700}
+.calm-text p{margin:0}
+.left{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:999px;font-weight:800;font-size:.85em;background:color-mix(in srgb,#2F6FED 16%,var(--bg))}
+.left.soon{background:#F28C28;color:#fff}
+.left.past{background:rgba(127,127,127,.25);text-decoration:line-through}
+
+/* ---- picture steps ---- */
+.steps{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.step{position:relative;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--ink) 6%,var(--bg));display:flex;flex-direction:column;gap:6px}
+.step-n{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:#2F6FED;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px}
+.step-icon{font-size:46px;line-height:1.1}
+.step-short{font-size:1.25em;font-weight:800}
+.step-short p,.step-do p{margin:0}
+.step-do{font-size:.85em;opacity:.85}
+.step-by{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.step-by .left{margin-top:0}
+.step-btns{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.mini{font:inherit;font-size:14px;font-weight:700;padding:6px 10px;border-radius:10px;border:1.5px solid color-mix(in srgb,var(--ink) 20%,transparent);background:var(--bg);color:var(--ink);cursor:pointer}
+.mini:disabled{opacity:.7;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+.more{display:block;width:100%;margin:18px 0 4px;padding:14px;border-radius:14px;border:2px dashed color-mix(in srgb,var(--ink) 25%,transparent);background:transparent;color:var(--ink);font:inherit;font-weight:800;cursor:pointer}
+.dates li .left{margin:0 0 0 auto}
+
+/* ---- say it straight ---- */
+.straight{padding-left:20px}
+.straight li{margin:6px 0}
+.vague{text-decoration:underline 2px dotted #2F6FED;text-underline-offset:3px;cursor:help}
+
+/* ---- number pictures ---- */
+.numtip{position:fixed;z-index:50;max-width:320px;padding:14px 16px;border-radius:14px;background:#1f2a44;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);font-size:16px}
+.numtip .ln-grid span{background:rgba(255,255,255,.25)}
+.numtip .ln-grid span.on{background:#F28C28}

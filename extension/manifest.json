@@ -1,0 +1,77 @@
+{
+  "manifest_version": 3,
+  "name": "Lumi – easy reading",
+  "short_name": "Lumi",
+  "version": "1.5.1",
+  "description": "A reading helper for dyslexia and cognitive disabilities: explain any page, clean view, simplify text and PDF notices, and read aloud word by word.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "action": {
+    "default_title": "Open Lumi",
+    "default_icon": {
+      "16": "icons/icon16.png",
+      "32": "icons/icon32.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": [
+    "storage",
+    "contextMenus",
+    "scripting",
+    "offscreen",
+    "alarms",
+    "notifications",
+    "tts"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "js": [
+        "i18n.js",
+        "speech.js",
+        "numbers.js",
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "fonts/*.woff2",
+        "i18n.js",
+        "icons/icon.svg",
+        "icons/icon48.png",
+        "lib/*",
+        "notice.css",
+        "notice.html",
+        "notice.js",
+        "numbers.js",
+        "speech.js"
+      ],
+      "matches": [
+        "<all_urls>"
+      ]
+    }
+  ],
+  "commands": {
+    "simplify-selection": {
+      "suggested_key": {
+        "default": "Alt+L"
+      },
+      "description": "Simplify the selected text (or open Lumi)"
+    }
+  }
+}
