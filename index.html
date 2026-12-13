@@ -84,7 +84,7 @@ nav .dls{display:flex;gap:8px;flex-wrap:wrap}
 
 /* phone */
 .stage{position:relative;display:flex;justify-content:center;align-items:flex-end;min-height:440px}
-.phone{width:min(300px,78vw);aspect-ratio:9/18;background:#16131f;border-radius:38px 38px 0 0;padding:12px 12px 0;box-shadow:0 0 0 2px #3a3150 inset,-18px 0 0 -6px rgba(0,0,0,.12);position:relative}
+.phone{width:min(300px,78vw);aspect-ratio:9/18;background:#16131f;border-radius:38px 38px 0 0;padding:12px 12px 0;box-shadow:0 0 0 2px #3a3150 inset;position:relative;z-index:1}
 .screen{height:100%;border-radius:28px 28px 0 0;background:#fff8e7;color:#2b2622;overflow:hidden;display:flex;flex-direction:column}
 .bar{display:flex;justify-content:space-between;padding:10px 18px 4px;font-size:11px;color:#6d6458}
 .top{display:flex;align-items:center;gap:8px;padding:6px 16px 10px;border-bottom:1px solid #efe3c6;font-size:13px;font-weight:600}
@@ -98,10 +98,10 @@ nav .dls{display:flex;gap:8px;flex-wrap:wrap}
 .ctrl span{display:grid;justify-items:center;gap:3px;font-size:10px;color:#6d6458}
 .ctrl b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#f3eefe;color:var(--vi);font-size:16px}
 .ctrl span:nth-child(2) b{background:var(--vi);color:#fff}
-.bubble{position:absolute;right:calc(50% - min(150px,39vw) - 26px);top:120px;width:62px;height:62px;border-radius:50%;background:var(--hl);color:#1f1b2e;display:grid;place-items:center;font-size:28px;font-weight:800;box-shadow:0 8px 0 #c99d2c,0 0 0 8px rgba(255,214,107,.25)}
-.tag{position:absolute;background:#fff;color:#1f1b2e;font-size:13px;font-weight:500;padding:7px 12px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap}
+.bubble{position:absolute;z-index:3;right:calc(50% - min(150px,39vw) - 26px);top:120px;width:62px;height:62px;border-radius:50%;background:var(--hl);color:#1f1b2e;display:grid;place-items:center;font-size:28px;font-weight:800;box-shadow:0 8px 0 #c99d2c,0 0 0 8px rgba(255,214,107,.25)}
+.tag{position:absolute;z-index:3;background:#fff;color:#1f1b2e;font-size:13px;font-weight:500;padding:7px 12px;border-radius:12px;box-shadow:0 4px 0 rgba(0,0,0,.12);white-space:nowrap}
 .tag.a{right:calc(50% - min(150px,39vw) - 40px);top:66px}
-.tag.b{left:calc(50% - min(150px,39vw) - 34px);top:250px}
+.tag.b{left:calc(50% - min(150px,39vw) - 34px);top:340px}
 @media(prefers-reduced-motion:no-preference){.bubble{animation:bob 3.2s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}}
 
 /* ways */
