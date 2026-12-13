@@ -250,6 +250,8 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
 .fb{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .ftip{position:fixed;display:none;width:min(340px,calc(100vw - 16px));background:#FFFDF7;color:#1f1b2e;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.28),0 0 0 2px #2F6FED;font:15px/1.4 Lexend,system-ui,sans-serif;z-index:6}
 .ftip.open{display:block}
+.btn.listening{background:#e5484d!important;color:#fff!important;animation:lumiPulse 1.2s ease-in-out infinite}
+@keyframes lumiPulse{50%{box-shadow:0 0 0 6px rgba(229,72,77,.25)}}
 .grab{cursor:grab;touch-action:none;user-select:none}
 .grab:active{cursor:grabbing}
 .grip{font-size:15px;opacity:.75;letter-spacing:-2px;padding:0 2px 0 0;line-height:1}
@@ -1375,6 +1377,28 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
     form.loading = false;
     if (view === 'form') render();
   }
+  // ---------- voice typing helpers: turn "john underscore doe one two three" into john_doe123 ----------
+  const ID_FIELD = /user|login|\bid\b|roll|reg(ister|istration|\.|\b)|application|admission|enrol|candidate|ktu|number|\bno\b|\bno\.|code|email|e-mail|mail|pin|mobile|phone/i;
+  const UPPER_FIELD = /roll|reg(ister|istration|\.|\b)|application|admission|candidate|ktu|code/i;
+  const isIdField = (f) => ['email', 'tel', 'number', 'url'].includes(f.type) || (f.el.tagName === 'INPUT' && ID_FIELD.test(`${f.label} ${f.el.name} ${f.el.id} ${f.el.placeholder || ''}`));
+  const NUMW = { zero: '0', oh: '0', o: '0', one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10' };
+  function spokenToId(text, f) {
+    let t = ` ${text.toLowerCase()} `;
+    const pairs = [
+      [/\b(underscore|under score|under-score)\b/g, '_'], [/\b(dash|hyphen|minus)\b/g, '-'], [/\b(dot|point|full stop|period)\b/g, '.'],
+      [/\b(at the rate( of)?|at sign|at)\b/g, '@'], [/\b(forward slash|slash)\b/g, '/'], [/\b(hash|hashtag)\b/g, '#'], [/\bplus\b/g, '+'],
+    ];
+    for (const [re, v] of pairs) t = t.replace(re, ` ${v} `);
+    t = t.replace(/\b(double|triple)\s+(\S+)/g, (m, k, w) => (NUMW[w] || w).repeat(k === 'double' ? 2 : 3)); // "double seven" -> 77
+    t = t.replace(/\b(capital|caps)\s+([a-z])\b/g, (m, k, c) => c.toUpperCase());
+    t = t.split(/\s+/).map((w) => (/^[a-z]+$/.test(w) && NUMW[w] && w.length > 1 ? NUMW[w] : w)).join(' ');
+    t = t.replace(/\s+/g, '');
+    if (f.type === 'email') t = t.toLowerCase();
+    else if (UPPER_FIELD.test(`${f.label} ${f.el.name} ${f.el.id}`)) t = t.toUpperCase();
+    if (['tel', 'number'].includes(f.type) || /mobile|phone|pin/i.test(f.label)) t = t.replace(/[^\d+]/g, '');
+    return t;
+  }
+
   function setValue(f, text) {
     const n = f.el;
     if (f.type === 'choice') {
@@ -1395,8 +1419,7 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
       n.value = opt.value;
       text = tidy(opt.text);
     } else {
-      if (f.type === 'email') text = text.replace(/\s+at\s+/gi, '@').replace(/\s+dot\s+/gi, '.').replace(/\s+/g, '').toLowerCase();
-      if (['tel', 'number'].includes(f.type)) text = text.replace(/[^\d+]/g, '');
+      if (isIdField(f)) text = spokenToId(text, f);
       const proto = n.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype;
       Object.getOwnPropertyDescriptor(proto, 'value').set.call(n, text); // works with React-style pages too
     }
@@ -1404,23 +1427,79 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
     n.dispatchEvent(new Event('change', { bubbles: true }));
     return text;
   }
+  function undoValue(f, before) {
+    if (f.type === 'choice' || f.type === 'checkbox') return; // a tick or radio choice: the person can change it on the page
+    const n = f.el;
+    if (n.tagName === 'SELECT') n.value = before;
+    else Object.getOwnPropertyDescriptor(n.tagName === 'TEXTAREA' ? HTMLTextAreaElement.prototype : HTMLInputElement.prototype, 'value').set.call(n, before);
+    n.dispatchEvent(new Event('input', { bubbles: true }));
+    n.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  let activeRec = null;
   function listenInto(f, button) {
-    if (!SR) return showToast([el('span', { text: 'Voice typing needs Chrome’s speech feature, which is not available here.' })]);
+    if (!SR) return showToast([el('span', { text: 'Voice typing needs Google Chrome or Microsoft Edge.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+    if (activeRec) { activeRec.stop(); return; } // tap again to stop
+    const id = isIdField(f);
+    const pageLang = (document.documentElement.lang || '').slice(0, 2);
+    const userLang = { ml: 'ml-IN', hi: 'hi-IN', ta: 'ta-IN' }[S.lang];
+    // names, IDs, emails and numbers are written in English letters on most forms, so listen in English for them
     const rec = new SR();
-    rec.lang = { ml: 'ml-IN', hi: 'hi-IN', ta: 'ta-IN' }[S.lang] || 'en-IN';
-    rec.interimResults = false;
-    rec.maxAlternatives = 1;
+    rec.lang = !id && userLang && (f.el.tagName === 'TEXTAREA' || pageLang === S.lang || f.type === 'choice' || f.el.tagName === 'SELECT') ? userLang : 'en-IN';
+    rec.interimResults = true;
+    rec.continuous = false;
+    rec.maxAlternatives = 3;
+    activeRec = rec;
+    const before = f.el.value;
     const label = button.textContent;
-    button.textContent = '● Listening…';
-    button.disabled = true;
+    let heard = '', done = false;
+    button.textContent = '■ Stop';
+    button.classList.add('listening');
+    const tip = id ? 'Say it slowly. For symbols say “underscore”, “dot”, “at” or “dash”. Say “capital A” for a big letter.' : 'Speak now. Lumi stops when you stop talking.';
+    const live = el('span', { text: '🎤 Listening… ' + tip });
+    showToast([live, el('button', { class: 'btn', text: '■ Stop', onclick: () => rec.stop() })]);
     rec.onresult = (e) => {
-      const said = tidy(e.results[0][0].transcript);
-      const put = setValue(f, said);
-      showToast([el('span', { text: put ? `✓ Lumi wrote: ${put}` : `Lumi heard “${said}”, but it is not one of the choices.` }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        if (r.isFinal) {
+          const alts = [...r].map((a) => tidy(a.transcript)).filter(Boolean);
+          // for choices, take the first alternative that matches an option
+          const opts = f.type === 'choice' ? f.options : f.el.tagName === 'SELECT' ? [...f.el.options].map((o) => tidy(o.text)) : null;
+          const fits = (a) => opts.some((o) => o && (o.toLowerCase().includes(a.toLowerCase()) || a.toLowerCase().includes(o.toLowerCase())));
+          heard = opts ? (alts.find(fits) || alts[0]) : alts[0];
+        } else interim += r[0].transcript;
+      }
+      live.textContent = `🎤 ${tidy(interim || heard) || 'Listening…'}`;
     };
-    rec.onerror = (e) => showToast([el('span', { text: e.error === 'not-allowed' ? 'Allow the microphone for this site to speak your answers.' : 'Lumi did not hear anything. Try again.' })]);
-    rec.onend = () => { button.textContent = label; button.disabled = false; };
-    rec.start();
+    rec.onerror = (e) => {
+      done = true;
+      const msg = {
+        'not-allowed': 'Lumi needs the microphone. Click the 🔒 or 🎤 icon in the address bar, allow the microphone, then try again.',
+        'service-not-allowed': 'Lumi needs the microphone. Click the 🔒 icon in the address bar and allow the microphone.',
+        'audio-capture': 'Lumi could not find a microphone. Check that one is plugged in and turned on.',
+        network: 'Voice typing needs the internet. Check your connection and try again.',
+        'no-speech': 'Lumi did not hear anything. Tap 🎤 Say it and speak a little louder.',
+        aborted: 'Stopped.',
+      }[e.error] || 'Voice typing did not work. Try again.';
+      showToast([el('span', { text: msg }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+    };
+    rec.onend = () => {
+      activeRec = null;
+      button.textContent = label;
+      button.classList.remove('listening');
+      if (done) return;
+      if (!heard) return showToast([el('span', { text: 'Lumi did not hear anything. Tap 🎤 Say it and try again.' }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+      const put = setValue(f, heard);
+      if (!put) return showToast([el('span', { text: `Lumi heard “${heard}”, but it is not one of the choices. Try again, or choose it yourself.` }), el('button', { class: 'btn', text: '✕', onclick: hideToast })]);
+      f.el.animate?.([{ outline: '4px solid #2fbf71', outlineOffset: '2px' }, { outline: '4px solid transparent', outlineOffset: '2px' }], { duration: 1200 });
+      showToast([
+        el('span', { text: `✓ Lumi wrote: ${put}` }),
+        el('button', { class: 'btn', text: '↩ Undo', onclick: () => { undoValue(f, before); hideToast(); } }),
+        el('button', { class: 'btn main', text: '🎤 Again', onclick: () => { hideToast(); listenInto(f, button); } }),
+        el('button', { class: 'btn', text: '✕', onclick: hideToast }),
+      ]);
+    };
+    try { rec.start(); } catch { activeRec = null; button.textContent = label; }
   }
   function showField(f) {
     const n = f.type === 'choice' ? f.group[0] : f.el;
@@ -1455,7 +1534,7 @@ box-shadow:0 0 0 6px var(--lumi-focus-bg,#fff),0 0 0 9px #2F6FED,0 0 0 100vmax r
   }
   // explain the box the person is in, right next to it
   document.addEventListener('focusin', (e) => {
-    if (!form.on) return;
+    if (!form.on || e.target === host) return; // focus moved into Lumi itself (e.g. 🎤 Say it): keep the tip open
     const f = form.fields.find((x) => x.el === e.target || x.group?.includes(e.target));
     const ft = $('formTip');
     if (!f) return ft.classList.remove('open');
