@@ -159,7 +159,7 @@ h3{font-size:15px;margin:18px 0 8px}
 .set label{display:block;font-size:14px;margin:12px 0 4px}
 .set input[type=range],.set input[type=checkbox]{accent-color:#7C5CFF}
 .set input[type=range]{width:100%}
-.set input[type=url]{width:100%;min-height:40px;border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:0 10px;font:14px Lexend,sans-serif}
+.set input[type=url],.set #manusKey{width:100%;min-height:40px;border:1px solid rgba(128,128,128,.4);border-radius:10px;padding:0 10px;font:14px Lexend,sans-serif}
 .sw{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .sw button{height:40px;border-radius:10px;border:2px solid transparent;font-size:12px}
 .sw button[aria-pressed=true]{border-color:#7C5CFF}
@@ -1113,6 +1113,23 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
     const server = el('input', { type: 'url', id: 'serverUrl', placeholder: 'http://localhost:8787', value: S.serverUrl || '' });
     server.addEventListener('keydown', (e) => e.stopPropagation());
     server.addEventListener('change', () => { S.serverUrl = server.value.trim(); save(); });
+    // Manus API key: only kept on this computer (storage.local), never synced. Nothing uses it yet.
+    const manus = el('input', { type: 'password', id: 'manusKey', placeholder: 'Paste your Manus API key', autocomplete: 'off', spellcheck: 'false' });
+    chrome.storage.local.get('manusApiKey').then((r) => { manus.value = r.manusApiKey || ''; }).catch(() => {});
+    manus.addEventListener('keydown', (e) => e.stopPropagation());
+    const manusMsg = el('span', { class: 'muted', role: 'status' });
+    manus.addEventListener('change', () => {
+      const v = manus.value.trim();
+      (v ? chrome.storage.local.set({ manusApiKey: v }) : chrome.storage.local.remove('manusApiKey'))
+        .then(() => { manusMsg.textContent = v ? '✓ Saved on this computer' : 'Removed'; });
+    });
+    const manusShow = el('button', { class: 'btn', type: 'button', text: 'Show', onclick: () => {
+      manus.type = manus.type === 'password' ? 'text' : 'password';
+      manusShow.textContent = manus.type === 'password' ? 'Show' : 'Hide';
+    } });
+    const manusClear = el('button', { class: 'btn', type: 'button', text: 'Remove', onclick: () => {
+      manus.value = ''; chrome.storage.local.remove('manusApiKey').then(() => { manusMsg.textContent = 'Removed'; });
+    } });
 
     wrap.append(
       el('h3', { text: 'Language' }), langChips(),
@@ -1131,6 +1148,10 @@ details.menu summary{cursor:pointer;min-height:32px;display:flex;align-items:cen
       el('h3', { text: 'Lumi server' }),
       el('label', { for: 'serverUrl', class: 'muted', text: 'The address of your Lumi server, for example http://localhost:8787 while testing.' }),
       server,
+      el('h3', { text: 'Manus API (optional)' }),
+      el('label', { for: 'manusKey', class: 'muted', text: 'Add your Manus API key if you have one. It is saved only on this computer and is not shared.' }),
+      manus,
+      el('div', { class: 'bar', style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px' }, [manusShow, manusClear, manusMsg]),
     );
     body.append(wrap);
   }
